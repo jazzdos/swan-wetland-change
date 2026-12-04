@@ -1,0 +1,193 @@
+# 0018 CDSE baseline 05.10 for the 2022 gap
+Status: Proposed 2026-12-04. Amends 0001.
+Accepted only on Jarrod's approval after the overlap result; until then
+nothing from CDSE enters the output store.
+
+## Context
+
+Earth Search `sentinel-2-c1-l2a` ("c1") holds no usable item over the AOI from
+2022-01-01 to 2022-11-30 except one 50JLL scene (spike S4 in LEARNINGS.md).
+The change baselines, hypotheses H1 to H4 and the whole-history Spearman check
+all start at 2022-12. The Copernicus Data Space Ecosystem (CDSE) serves ESA's
+2024 reprocessing of those months at baseline 05.10. Product names carry
+N0510, and the eodata keys sit under `s3://eodata/Sentinel-2/MSI/L2A_N0500/`.
+
+Measured on 2026-11-16 and 2026-11-17 by uncommitted scratch probes:
+
+- The CDSE STAC collection `sentinel-2-l2a` over the AOI bbox with cloud cover
+  below 20 percent has 216 items in 2022, all N0510.
+- From 2022-01-01 to 2022-11-30 there are 187 items on 186 acquisitions
+  (sensing time, relative orbit, tile). One acquisition (S2B 2022-02-25 R060
+  T50HMK) has two products. c1 holds 1 of the 186 and CDSE lacks none that c1
+  holds, so the fill is 185 acquisitions (50HLJ 25, 50HLK 33, 50HMJ 28, 50HMK
+  30, 50JLL 34, 50JML 35).
+- Band assets (B03_10m, B04_10m, B08_10m, B11_20m, SCL_20m) are JP2 files, plus
+  product metadata (`MTD_MSIL2A.xml`). There is no `raster:bands` array. Each
+  band asset carries `raster:scale` 0.0001, `raster:offset` -0.1, nodata 0,
+  `data_type`, `proj:code` EPSG:32750, `proj:transform`, `file:size` and
+  `file:checksum` (a multihash with prefix 1620, read as sha3-256). The sampled
+  XML gives PROCESSING_BASELINE 05.10, BOA_QUANTIFICATION_VALUE 10000 and
+  BOA_ADD_OFFSET -1000 per band.
+- Overlap: from 2022-12-01 to 2023-02-28 Earth Search c1 holds 80 items, all
+  baseline 05.09, and CDSE holds 81, all N0510. No product name is shared and
+  all 80 c1 acquisitions have a CDSE counterpart. The overlap test therefore
+  compares two processing baselines of one acquisition and cannot require
+  identical values.
+- Every c1 guard refuses a CDSE item today: the `StacConfig` validator in
+  `config.py`, `parse_item`, and `verify --run-id` re-parsing the ledger
+  `source_item`.
+
+Source CRS is EPSG:32750 (UTM zone 50S) and operation CRS is EPSG:32750.
+Indices are unitless, areas are in hectares and wet gaps are in percentage
+points.
+
+## Decision-making
+
+Jarrod gave two answers on 2026-11-17.
+
+1. Stage now and merge later. The backfill is built, run and verified into
+   local staging roots now. Rows enter the shared store only after st-b6bf's
+   decision files are committed (its sample closes by 2026-12-31 at the
+   latest). The decisions held by st-b6bf and st-dd0d are not made here.
+2. A separate CDSE adapter, not a multi-source generalisation of `config`,
+   `discover` and `parse_item`, and not synthetic c1 items. The generalisation
+   was rejected because it changes code that st-b6bf's rows reuse and
+   `config/pipeline.toml` during both samples. Synthetic c1 items were rejected
+   because they would carry the collection id `sentinel-2-c1-l2a` for data
+   that is not from it.
+
+He then approved the design section by section on 2026-11-17
+(`docs/plans/2026-11-17-cdse-2022-gap-design.md`). The O1 to O3 thresholds
+below are proposals approved with the design. They are not measured. The
+minimum-sample floors (30 matched rows, 10 matched acquisitions, 30 finite O3
+rows) and the stop on a matched row with n = 0 were added by st-3c22. They are
+not in the approved design, and they need Jarrod's approval together with this
+ADR. Acceptance of this ADR needs Jarrod's approval after the overlap result.
+
+## Decision
+
+(a) Scope rule. CDSE supplies an acquisition only if it was sensed from
+2022-01-01T00:00:00Z to 2022-11-30T23:59:59Z, has cloud cover strictly below
+`stac.cloud_cover_max` (20.0), has a footprint intersecting the AOI, has
+baseline 05.xx, and Earth Search c1 holds no item with the same sensing time,
+relative orbit and tile. The c1 holdings come from Earth Search STAC metadata,
+never from the output store. Where one acquisition has several products, the
+newest processing time wins and the others are logged rejections. Every
+refused item is logged with a reason.
+
+(b) Scaling. Scale, offset and nodata come from each band asset's
+`raster:scale`, `raster:offset` and nodata, checked against `MTD_MSIL2A.xml` by
+the unchanged `check_band_scaling`. An item is refused unless the scale equals
+0.0001 and the offset equals -0.1, the values of the stored c1 history.
+
+(c) Transfer and processing. Downloads go to a local cache and are verified
+against `file:size` and `file:checksum`. The local files are read through the
+unchanged `process_scene`. The ledger `collection` is recorded as
+`sentinel-2-l2a`. The observation schema is unchanged.
+
+(d) Amendment of ADR 0001. The CDSE backfill is the one exception to "only
+collection `sentinel-2-c1-l2a`", for 2022-01 to 2022-11 acquisitions that c1
+lacks. Nothing from it enters the output store before this ADR is accepted.
+
+## Pre-registration
+
+The rules are in LEARNINGS.md under 'Pre-registered rules (CDSE overlap,
+2026-12-04)' and are not repeated here. In summary:
+
+- The overlap gate runs the existing `backfill` (c1) and a new
+  `backfill-cdse --keep-downloads` over 2022-12-01 to 2023-02-28, into separate
+  local staging roots.
+- O1: pooled water-call agreement over pixels clear in both sources is at
+  least 0.98.
+- O2: the share of matched rows with |gap_pp| at most 5.0 is at least 0.95
+  (the ADR 0006 clause).
+- O3: the median absolute `ndvi_median` difference over matched rows is at most
+  0.02.
+- An overlap with fewer than 30 matched rows or 10 matched acquisitions is
+  inconclusive, not a pass. This floor was added by st-3c22 and is
+  not in the approved design.
+- Reported, not decisions: per-layer, per-tile and per-month O1 to O3, SCL class 6
+  agreement, `valid_fraction` differences, and one-sided rows.
+- Gap-row checks, reported and not gating: the per-pass DEA Waterbodies wet
+  fraction (within 10 pp and 3 days) and NDVI against DEA NBART, on the staged
+  2022-01 to 2022-11 rows, calling the existing verify functions unchanged.
+  `dea_wo_agreement` stays null, as for every backfill row (ADR 0009).
+- If O1 to O3 all hold, the overlap passes and this ADR may go to Jarrod for
+  acceptance. If any fails, nothing merges and this ADR records the rejection.
+
+The comparison script and its tests are committed before the decision run.
+
+Merge steps, after st-b6bf's decision files are committed:
+
+1. Append a dated LEARNINGS.md section re-testing H1 to H4 on the extended
+   history, leaving earlier results untouched, and recalibrate `spearman_min`
+   by ADR 0007's rule (floor to 0.01 of the lowest per-lake rho minus 0.02).
+2. Compute the threshold read-only over the store plus the staged rows.
+3. Copy the staged observations, ledger part and run manifest into the store
+   unchanged, and compare checksums.
+4. Run `compact-ledger`, `score --start 2022-01-01` and `build-catalogue`.
+5. Commit the `spearman_min` update in the same window (st-dd0d lists that
+   commit if its sample is open).
+
+## Rejected alternatives
+
+- Windowed `/vsis3/` reads. A 1024-pixel 10 m band window took about 29 s and
+  an SCL window 3.9 s. Downloading the five band files of a scene (412 MB)
+  took about 31 s at about 14 MB/s, after which a local window reads in 0.1 to
+  0.2 s.
+- The Sentinel Hub Process API. It is not the product files, so it cannot feed
+  `process_scene` or the checksum check in Decision (c).
+- The Sentinel Hub OAuth client. Downloads return HTTP 401, DAT-ZIP-609 'Token
+  audience not allowed'. The eodata S3 key pair works.
+- A multi-source generalisation of `config`, `discover` and `parse_item`. See
+  Decision-making.
+- Synthetic c1 items. See Decision-making.
+
+## Evidence
+
+The metadata counts and probe timings under Context were measured on
+2026-11-16 and 2026-11-17 by uncommitted scratch probes. One CDSE product
+(`S2A_MSIL2A_20221127T021341_N0510_R060_T50JML_20240803T071855`) was read as
+1024-pixel windows for the timing figures.
+
+No c1 against CDSE value has been computed, and no 05.09 against 05.10
+difference has been measured in this project.
+
+The overlap result will be recorded here after the decision run.
+
+## Limits
+
+- The thresholds O1 to O3 are unmeasured proposals.
+- If 05.10 changed the SCL cloud mask materially, O1 can fail on clear-mask
+  differences alone. The reported `valid_fraction` differences show whether it
+  did.
+- The overlap compares two baselines of one acquisition, not identical values.
+- The overlap window (2022-12 to 2023-02) is Australian summer. The gap it
+  licenses (2022-01 to 2022-11) is mostly the winter wet season, when the
+  wetlands change most and cloud and SCL class 6 behaviour differ. Passing O1
+  to O3 on summer acquisitions may not transfer to the gap months. The
+  gap-row DEA checks are the only coverage of that risk, and the overlap
+  report gives O1 to O3 by month.
+- Rows from 2022-01 to 2022-11 shift every later change baseline, the H1 to H4
+  results and the Spearman series, so the merge records new results in a new
+  section.
+- The merge date depends on st-b6bf's sample close.
+- Transfer is about 110 GB for 185 gap scenes and 80 overlap scenes, about 2.5
+  hours sequentially. CDSE S3 quotas are unchecked.
+- Access depends on an eodata key pair in 1Password valid to 2027-11-01. It is
+  never printed or stored.
+- Gap rows are verified only against DEA Waterbodies and DEA NBART, with
+  `dea_wo_agreement` null.
+
+## Consequences
+
+While Proposed: the scheduled pipeline, `config/pipeline.toml`, the verify code
+and the output store are unchanged. The CDSE rows live only in local staging
+roots. The README, `data/SOURCES.md` and the catalogue provider credit change
+in later stories.
+
+If accepted: the 2022 gap is filled by the merge steps above and the README
+limitation is rewritten.
+
+If rejected: the README limitation stands and this ADR records the overlap
+numbers.

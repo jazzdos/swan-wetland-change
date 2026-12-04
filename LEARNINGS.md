@@ -1046,3 +1046,46 @@ R1 held. The legacy pairing (datetime-only de-duplication, 2022-12-01 to 2026-11
 Cause: commit 00e8fb0 (tile and date de-duplication) landed at 2026-11-03 18:49:11 +0800, after the H4 report at fc9f4ba (18:45:32 +0800). It drops 24, 6, 6 and 12 rows (Forrestdale, Lake Clifton, Lake Preston, Thomsons) that share a tile and a calendar date, which lowers rho by 0.0088, 0.0028, 0.0038 and 0.0041 and the pair counts by 5, 3, 2 and 6. No stored row falls outside the H4 date range, and the gate and range-restricted columns agree on every lake, so the range does not contribute.
 
 Limits: the threshold is calibrated on the same backfill it then gates. Each verify reads all 1147 files (235,595,220 bytes) and the count grows with each pass. S3 read time is unmeasured, against a 20 minute verify step timeout in `verify.yml`. Update 2026-11-16: the verify runtime is now measured, but the S3 read time alone is not. st-1433 raised the limit of the 'Verify the latest daily run' step in `verify.yml` from 20 to 40 minutes and the job limit from 60 to 75 minutes. Verifying pipeline run 43072355326 (2026-11-11, 5 scene-tiles) took 19m34s inside the daily pipeline, 10m17s of per-scene raster reads and then 9m17s of run-level checks. The run-level phase covers the read of the stored history and the DEA series fetches, and neither is timed on its own. Weekly verify run 43791803460 was killed by the 20 minute step timeout on 2026-11-16 (issue #3).
+
+## Pre-registered rules (CDSE overlap, 2026-12-04)
+
+Recorded before the comparison script exists and before any overlap run. The decision record is `docs/decisions/0018-cdse-baseline-0510-for-the-2022-gap.md` (ADR 0018), which amends ADR 0001. The overlap compares Earth Search c1 (processing baseline 05.09, collection `sentinel-2-c1-l2a`) with CDSE (baseline 05.10, collection recorded as `sentinel-2-l2a`) for the same acquisitions from 2022-12-01 to 2023-02-28. The source CRS and the operation CRS are EPSG:32750 for both sources. Agreement and shares are fractions, gap_pp is in percentage points, and NDVI is unitless.
+
+Disclosure. What has been seen so far is STAC metadata counts and one CDSE product (S2A_MSIL2A_20221127T021341_N0510_R060_T50JML_20240803T071855), read as 1024-pixel windows for timing. No c1 against CDSE value has been computed. The thresholds (0.98, 0.95, 5.0 and 0.02) are proposals approved with the design (`docs/plans/2026-11-17-cdse-2022-gap-design.md`, 2026-11-17). They are not measured.
+
+Definitions.
+
+- Matched acquisition: an Earth Search c1 item and a CDSE item from 2022-12-01 to 2023-02-28 with equal sensing time (to the second), relative orbit and tile, both succeeded in their staging runs.
+- Matched row: a matched acquisition and one polygon (Ramsar and DEA Waterbodies layers) with an observation row from both sources, `valid_fraction` above 0.8 on both, and at least 100 pixels clear in both sources and inside the polygon (`verify.min_clear_pixels`).
+- Counts per row, with c1 as the first source:
+  - Clear is `clear_mask(scl, *CLEAR_BANDS)` (`src/wetland_change/mask.py`, bands green, red, nir and swir16) and inside the polygon. This is the mask `stats.summarise` uses, so the O1 and O2 pixel counts, `valid_fraction` and `ndvi_median` share one clear set per source. It is not the `verify/wo.py` mask, which omits red.
+  - A setting calls a pixel wet as `water_pixels` (`src/wetland_change/stats.py`) does, with the polygon's configured water setting.
+  - a is the count of pixels c1 calls wet and CDSE calls dry, b is the reverse, and n is the mutually clear count.
+  - agreement = 1 - (a + b) / n and gap_pp = 100 * (a - b) / n.
+  - Pooled agreement = 1 - sum(a + b) / sum(n) over all matched rows.
+  - Counts and ratios are exact rational arithmetic (`fractions.Fraction`). The stored `ndvi_median` floats are converted to `Fraction` first, so O3 is exact on those stored values.
+
+Rules.
+
+- O1: pooled agreement over all matched rows is at least 0.98.
+- O2: the share of matched rows with |gap_pp| at most 5.0 is at least 0.95.
+- O3: the median over matched rows of |ndvi_median(c1) - ndvi_median(CDSE)|, from the two observation rows, is at most 0.02.
+
+Degenerate cases.
+
+- Added by st-3c22, not in the approved design (needs Jarrod's approval with ADR 0018): the minimum-sample floors (30 matched rows, 10 matched acquisitions, 30 finite O3 rows) and the stop on an n = 0 matched row.
+- Minimum sample: the overlap needs at least 30 matched rows from at least 10 matched acquisitions and sum(n) above 0. Below that, or if either count is zero, the overlap is inconclusive, which is not a pass. ADR 0018 stays Proposed and nothing merges.
+- A matched row with n = 0 cannot occur, because matching needs at least 100 mutually clear pixels. If one appears, the comparison script stops with an error instead of dropping it.
+- O3 uses only matched rows where both `ndvi_median` values are finite (not NaN or null). Dropped rows are counted and reported. If fewer than 30 rows remain, O3 is inconclusive and the overlap is inconclusive. O3 is not evaluated on an empty set.
+- With an even number of rows the O3 median is the mean of the two middle values (`Fraction`, exact).
+
+Decision. If O1 to O3 all hold, the overlap passes and ADR 0018 may go to Jarrod for acceptance. If any fails, nothing merges and ADR 0018 records the rejection. Acceptance needs Jarrod's approval after the overlap result.
+
+Reported, not decision inputs:
+
+- O1 to O3 per layer, per tile and per calendar month (the overlap is summer only, so this shows nothing about winter);
+- SCL class 6 agreement;
+- `valid_fraction` differences;
+- rows and acquisitions on one side only.
+
+Process. The comparison script and its tests are committed before the decision run.
