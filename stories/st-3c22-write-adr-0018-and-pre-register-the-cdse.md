@@ -5,7 +5,7 @@ type: chore
 epic: st-3d0f
 priority: P1
 depends_on: []
-touches: [AGENTS.md, LEARNINGS.md, docs/decisions/0018-cdse-baseline-0510-for-the-2022-gap.md]
+touches: [AGENTS.md, LEARNINGS.md, docs/decisions/0018-cdse-baseline-0510-for-the-2022-gap.md, stories/st-3c22-write-adr-0018-and-pre-register-the-cdse.md, stories/st-3d0f-fill-the-2022-collection-1-gap-from-cdse.md]
 exclusive: false
 created: 2026-11-17
 updated: 2026-12-04
@@ -74,3 +74,7 @@ Explored /Users/jarrodbaker/Documents/swan-wetland-change/.worktrees/st-3c22 (HE
 4. Verify (task v1, after t1 to t3): the acceptance greps, the four gates in order, and that none of the byte-identical paths changed. No new tests: the story is docs only, and the acceptance greps are run ad hoc rather than committed.
 
 All three documents share one date, the output of `date +%F` on the day of the commit. Task v1 checks they agree.
+
+## Implementation Notes
+
+- 2026-12-04T06:00:37.986Z: Feedback round 2026-12-04: an adversarial fact-check of commit 4d0f1b6 against docs/plans/2026-11-17-cdse-2022-gap-design.md and this story found the build-flow review loop changed the pre-registration beyond the approved text: the clear mask became clear_mask(scl, *CLEAR_BANDS) with red instead of clear_mask(scl, green, nir, swir16); minimum-sample floors (30 matched rows, 10 acquisitions, 30 finite O3 rows) and an inconclusive outcome were added; a per-month breakdown was added. The ADR also had unsupported text (a seasonal limit, a Process API reason) and merge-step slips (step 1 wording, score needs --end, the 10:17 UTC timing). Fix: restore the approved rules, move the proposed additions into ADR 0018 as open questions for Jarrod that are not in force, and correct the ADR against the design.

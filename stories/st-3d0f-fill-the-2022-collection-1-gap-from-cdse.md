@@ -32,6 +32,7 @@ Children, in dependency order: ADR 0018 and the overlap pre-registration; CDSE d
 ## Implementation Notes
 
 - 2026-11-17T13:04:13.691Z: 2026-11-17: the design doc is now committed on main at docs/plans/2026-11-17-cdse-2022-gap-design.md (Jarrod asked to commit and push), so story worktrees have it; the body's 'stays uncommitted' sentence is superseded.
+- 2026-12-04T06:11:52.654Z: 2026-12-04: park cleared. st-3c22 merged to local main as 2a94334 after a fact-check and feedback round (ADR 0018 Proposed; the floors and the red-band clear mask are listed as open questions for Jarrod, not in force). Jarrod asked to work on blockers.
 
 ## Questions
 
