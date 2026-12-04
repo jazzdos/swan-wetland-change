@@ -1,0 +1,25 @@
+# CDSE overlap test of baseline 05.10 against Collection 1 (ADR 0018):
+# docs/decisions/0018-cdse-baseline-0510-for-the-2022-gap.md
+# The overlap test needs CDSE products for acquisitions that c1 already holds,
+# so exclude_c1_held is false. Its staging root never enters the store.
+# The AOI, cloud limit and operation EPSG come from config/pipeline.toml.
+
+stac_endpoint = "https://stac.dataspace.copernicus.eu/v1"
+collection = "sentinel-2-l2a"
+start = 2022-12-01T00:00:00Z
+end = 2023-02-28T23:59:59Z
+baseline_prefix = "05."
+expected_scale = 0.0001
+expected_offset = -0.1
+s3_endpoint = "https://eodata.dataspace.copernicus.eu"
+s3_region = "default"
+cache_dir = "scratch/cdse-cache"
+scl_asset = "SCL_20m"
+metadata_asset = "product_metadata"
+exclude_c1_held = false
+
+[band_assets]
+green = "B03_10m"
+red = "B04_10m"
+nir = "B08_10m"
+swir16 = "B11_20m"

@@ -1,0 +1,96 @@
+{
+ "id": "S2A_T50HMK_20221227T021513_L2A",
+ "type": "Feature",
+ "stac_version": "1.0.0",
+ "collection": "sentinel-2-c1-l2a",
+ "bbox": [
+  115.933672,
+  -32.624477,
+  117.103345,
+  -31.630657
+ ],
+ "geometry": {
+  "type": "Polygon",
+  "coordinates": [
+   [
+    [
+     115.94511956423673,
+     -31.630657005038636
+    ],
+    [
+     115.93367210864312,
+     -32.620142103552396
+    ],
+    [
+     116.94524597391565,
+     -32.624477193496205
+    ],
+    [
+     117.103344766739,
+     -32.02328634781246
+    ],
+    [
+     117.10291301200607,
+     -31.63497332014516
+    ],
+    [
+     115.94511956423673,
+     -31.630657005038636
+    ]
+   ]
+  ]
+ },
+ "properties": {
+  "created": "2024-01-11T00:31:59.235Z",
+  "platform": "sentinel-2a",
+  "constellation": "sentinel-2",
+  "instruments": [
+   "msi"
+  ],
+  "eo:cloud_cover": 4.597453,
+  "proj:epsg": 32750,
+  "proj:centroid": {
+   "lat": -32.11583,
+   "lon": 116.49859
+  },
+  "mgrs:utm_zone": 50,
+  "mgrs:latitude_band": "H",
+  "mgrs:grid_square": "MK",
+  "grid:code": "MGRS-50HMK",
+  "view:azimuth": 286.00462853271216,
+  "view:incidence_angle": 7.720130972314163,
+  "view:sun_azimuth": 76.5722610352373,
+  "view:sun_elevation": 64.5936448120668,
+  "s2:tile_id": "S2A_OPER_MSI_L2A_TL_2APS_20221227T062901_A039239_T50HMK_N05.09",
+  "s2:degraded_msi_data_percentage": 0.0228,
+  "s2:nodata_pixel_percentage": 4.07705,
+  "s2:saturated_defective_pixel_percentage": 0,
+  "s2:dark_features_percentage": 0.108733,
+  "s2:cloud_shadow_percentage": 0.144542,
+  "s2:vegetation_percentage": 32.227224,
+  "s2:not_vegetated_percentage": 62.261689,
+  "s2:water_percentage": 0.13595,
+  "s2:unclassified_percentage": 0.524415,
+  "s2:medium_proba_clouds_percentage": 0.920461,
+  "s2:high_proba_clouds_percentage": 0.224604,
+  "s2:thin_cirrus_percentage": 3.452387,
+  "s2:snow_ice_percentage": 0,
+  "s2:product_type": "S2MSI2A",
+  "s2:processing_baseline": "05.09",
+  "s2:product_uri": "S2A_MSIL2A_20221227T021341_N0509_R060_T50HMK_20221227T062901.SAFE",
+  "s2:generation_time": "2022-12-27T06:29:01.000000Z",
+  "s2:datatake_id": "GS2A_20221227T021341_039239_N05.09",
+  "s2:datatake_type": "INS-NOBS",
+  "s2:datastrip_id": "S2A_OPER_MSI_L2A_DS_2APS_20221227T062901_S20221227T021513_N05.09",
+  "s2:reflectance_conversion_factor": 1.03364296649722,
+  "datetime": "2022-12-27T02:26:35.330000Z",
+  "earthsearch:payload_id": "roda-sentinel-2-c1-l2a/workflow-sentinel-2-c1-l2a-to-stac/37c59c1b5d91e9f5cdb5425a1a28aea4",
+  "storage:platform": "AWS",
+  "storage:region": "us-west-2",
+  "storage:requester_pays": false,
+  "processing:software": {
+   "sentinel-2-c1-l2a-to-stac": "v2023.12.01"
+  },
+  "updated": "2024-01-11T00:31:59.235Z"
+ }
+}
