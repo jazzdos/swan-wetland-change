@@ -6,10 +6,10 @@ epic: st-3d0f
 priority: P1
 complexity: hard
 depends_on: [st-a33f, st-f80f]
-touches: [src/wetland_change/cli.py, src/wetland_change/sources/**, tests/test_cdse_backfill*.py]
+touches: [src/wetland_change/cli.py, src/wetland_change/sources/cdse/backfill.py, tests/cdse_backfill_support.py, tests/test_cdse_backfill.py, tests/test_cli.py, tests/test_cli_backfill_cdse.py]
 exclusive: false
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-04
 ---
 ## Description
 
@@ -46,3 +46,79 @@ End-to-end test, offline: write synthetic JP2 band and SCL files with rasterio's
 - CDSE eodata S3 keys: 1Password vault `luminosity`, item `swan-wetland`; field `credential` is the access key, field `password` the secret. Load them as `CDSE_S3_ACCESS_KEY=$(op item get swan-wetland --vault luminosity --fields label=credential --reveal)` and `CDSE_S3_SECRET_KEY=$(op item get swan-wetland --vault luminosity --fields label=password --reveal)` with `AWS_PROFILE` and the `AWS_*` key variables unset. Never print, log, commit or store them.
 - Run Python that reads downloaded files with `-I`. Docs use flat prose and no em dashes. Every dataset first used gets a `data/SOURCES.md` row in the same commit (AGENTS.md).
 - Gates, one per line: `uv run ruff check src tests scripts`, `uv run ruff format --check src tests scripts`, `uv run mypy src scripts`, `uv run pytest -q`.
+
+## Implementation Notes
+
+- 2026-12-04T08:25:09.056Z: 2026-12-04 orchestrator: (1) Both producers are merged on main: sources/cdse/settings.py, adapter.py (scene_from_cdse_item), scope.py (discover_cdse, evaluate_scope, clip_window, RefusalReason) from st-a33f, and sources/cdse/download.py (credentials_from_env, make_client, download_item, DownloadRecord.as_manifest, CdseAuthError, CdseCredentialsError, CdseVerificationError) from st-f80f. Reuse them by import; do not re-implement. Every CDSE checksum, product_metadata included, is a verified sha3-256 digest. (2) The merged overlap script docs/research/2026-12-04-cdse-overlap.py (st-7219) is a downstream consumer and must keep working unchanged: it reads the CDSE staging root's ledger, takes source_item as the CDSE STAC item JSON (entry_for stores json.dumps(scene.raw), so scene.raw must be the unmodified CDSE item dict), keys it with cdse_key, rebuilds the scene with scene_from_cdse_item over <cdse-cache>/<item id>/<last href segment> (the layout download_item writes; --keep-downloads must leave it), checks the ledger collection is sentinel-2-l2a, and reads observation rows by item_id via read_observations. Add a test that the ledger source_item of a backfill-cdse row round-trips through cdse_key and scene_from_cdse_item. (3) The tests are offline: stub the CDSE STAC search and the S3 client; no live run of backfill-cdse in this story, and no credentials needed in tests (set dummy env values with monkeypatch). (4) If rasterio's JP2OpenJPEG driver cannot write in this environment, report that rather than switching format silently.
+
+## Implementation Plan
+
+## st-7714 plan: `wetland-change backfill-cdse`
+
+Worktree: `/Users/jarrodbaker/Documents/swan-wetland-change/.worktrees/st-7714` (branch `story/st-7714`, clean, baseline `uv run pytest -q` exits 0).
+
+### Checked against the code (2026-12-04)
+- Both producers are on the branch: `src/wetland_change/sources/cdse/{settings,adapter,scope,download}.py`. Search and scope come from `scope.search_cdse`, `scope.search_c1`, `scope.evaluate_scope` and `scope.clip_window`. `discover_cdse` only composes these three, and its `ScopeResult` drops the raw items, so a refusal's `updated` would be lost (rerun dedupe needs it). Downloads use `download.download_item`, `credentials_from_env`, `make_client`, `CdseAuthError`, `DownloadRecord.as_manifest` and `_unsafe_name`. Scenes come from `adapter.scene_from_cdse_item` and `CdseItemError`. Processing uses `pipeline._process_one`, `_tally` and `_refuse_reused_run_id`, all imported. Ledger and manifest code is reused unchanged.
+- JP2 writing works here. rasterio 1.5.2 with GDAL 3.12.2 has JP2OpenJPEG, and it writes losslessly with `QUALITY="100", REVERSIBLE="YES"`. `RasterioReader` reads the local JP2 grid as EPSG:32750. A scratch prototype ran the full chain: synthetic JP2 and XML, stub S3, `download_item`, `scene_from_cdse_item`, then `_process_one` into a local `OutputStore`. Every case behaved as required:
+  - The observation file was written at `observations/year=2022/tile=50HMK/obs_<id>.parquet` with every footer key and `copernicus_notice` years `[2022]`.
+  - `dea_wo_agreement` was null.
+  - A rerun wrote no new rows.
+  - A 403 on the second item stopped the run cleanly.
+  - BOA_ADD_OFFSET -2000 gave a failed row reading `ScalingMismatch: green: raster:bands offset -0.1 != -2000.0/10000.0`.
+- Synthetic raster placement: origin (450000, 6460000) in EPSG:32750 sits on the 20 m lattice. A polygon box (450100, 6459500, 450500, 6459900) falls inside the footprint of the `cdse_50hmk_20220225_new` fixture.
+- The overlap script `docs/research/2026-12-04-cdse-overlap.py` reads the following, and this design keeps every one:
+  - `source_item` as the raw CDSE item: `scene.raw` is the item exactly as the search returned it.
+  - The `collection == sentinel-2-l2a` check.
+  - The cache layout `<cache>/<id>/<href last segment>`, which is the layout `download_item` writes.
+  - Observations, through `read_observations`.
+- `tests/test_sources.py` fails on any URL host in `src/` that is not in `data/SOURCES.md`, and on any file under `tests/fixtures/` whose sha256 is not listed there. So the new code must not contain URL hosts, and the tests must generate all synthetic data in `tmp_path` and add no fixture files. No dataset is read, so `data/SOURCES.md` does not change. README is story st-782f's.
+
+### Design decisions (the spec leaves these open)
+1. **Skip rule:** "the ledger already holds its (item_id, updated)" means the item is in `seen_keys(ledger) | exhausted_keys(ledger)`. That is, it succeeded, or it failed MAX_ATTEMPTS times. This is the same rule `backfill_once` uses, so a failure under the cap is retried on rerun.
+2. **Rejection dedupe:** a refusal becomes `rejected_entry(id, f"{reason.value}: {detail}", updated=<item updated>, run_kind="backfill")` and is written as ledger part 0. It is not written again when `(id, updated, reason)` is already in `rejected_keys(ledger)`. This is what keeps a rerun from changing the ledger.
+3. **Download and adapter failures:** any non-auth exception from `download_item`, or a `CdseItemError` from the adapter, gives a failed ledger row. The row is built from the raw item (collection `sentinel-2-l2a`, attempts counted, error `Type: message`). Failures inside `process_scene` go through `_process_one` as for c1.
+4. **Auth stop:** `CdseAuthError` (HTTP 401 or 403) breaks the loop at once and writes no row for that item. The run manifest, the ledger parts written so far, and the downloads manifest (with `stopped_by` set) are still written. The CLI exits 3.
+5. **Exit codes:** any failed scene exits 2. A refusal before any network call exits non-zero: `BadParameter` (2) for the output root, dates or config, and 1 for missing credentials.
+6. **Clients:** the c1 client is opened only when `exclude_c1_held` is set. The overlap config skips Earth Search entirely.
+7. **No compaction, scoring or catalogue.** The merge story runs `compact-ledger`, `score` and `build-catalogue`.
+8. **Run manifest:**
+
+   | Field | Value |
+   |---|---|
+   | `kind` | `backfill` |
+   | `endpoint` | CDSE STAC endpoint |
+   | `collection` | `sentinel-2-l2a` |
+   | `datetime_start`, `datetime_end` | the clipped window |
+   | `config_sha256` | sha256 of the pipeline TOML |
+
+   The downloads manifest is `cdse/downloads-<run_id>.json` and holds:
+   - `cdse_config_sha256` and `git_commit`
+   - endpoints, window, `keep_downloads`, `cache_dir`, `stopped_by`
+   - `items: [{item_id, files: [DownloadRecord.as_manifest()]}]`
+
+### Steps
+1. **Batch 1, T1:** `src/wetland_change/sources/cdse/backfill.py`, with `local_output_root`, `OutputRootError`, `downloads_manifest_path`, `CdseBackfillResult` and `backfill_cdse_once`. Shared helpers go in `tests/cdse_backfill_support.py`: JP2 writer, XML, item builder, `StubS3`, polygon, config writer. Library tests go in `tests/test_cdse_backfill.py`. Each test proves one thing:
+   - URL and file roots are refused, and a missing or existing directory is accepted.
+   - Staged outputs land correctly, with the ledger, manifest, downloads manifest and cache deletion as specified.
+   - A rerun writes nothing.
+   - `keep_downloads` leaves the cache layout, and `source_item` round-trips through `cdse_key`, `scene_from_cdse_item` and the overlap script's `cdse_scene` and `read_side`.
+   - XML offset -2000 gives a failed row.
+   - 401 or 403 on the second item stops the run.
+   - Refusals are logged once.
+   - A checksum mismatch gives a failed row, and a rerun then succeeds.
+   - A reused run id is refused before any search.
+   - The c1 search is skipped when `exclude_c1_held` is false.
+2. **Batch 2, T2:** the `backfill-cdse` command in `src/wetland_change/cli.py`, tested through `CliRunner` in `tests/test_cli_backfill_cdse.py`. Each test proves one thing:
+   - `--help` lists all seven options.
+   - The AC end-to-end run into `tmp_path` produces the specified outputs, and a rerun leaves the ledger unchanged.
+   - `--keep-downloads` keeps the cache folder.
+   - XML offset -2000 gives exit 2.
+   - A 403 gives exit 3 and leaves the manifest and ledger part.
+   - An `s3://` or `file://` root, or a missing access or secret key, exits non-zero before `open_client`, `make_client` or `_load` is called, and no secret is printed.
+   - The same `--now` twice is refused.
+
+   T2 also adds `backfill-cdse` to the command lists in `tests/test_cli.py`.
+3. **Verify:**
+   - The four gates, one per line.
+   - `uv run wetland-change backfill-cdse --help`.
+   - `git diff --stat $(git merge-base HEAD main) HEAD -- src/wetland_change/catalogue src/wetland_change/config.py src/wetland_change/pipeline.py src/wetland_change/raster src/wetland_change/verify config/pipeline.toml .github` (and `stats.py`, `mask.py`, `scripts/fetch_aoi.py`) prints nothing.
