@@ -1,0 +1,618 @@
+{
+ "id": "S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431",
+ "bbox": [
+  115.93365065034844,
+  -32.624933706963745,
+  117.10336721172487,
+  -31.630647897508723
+ ],
+ "type": "Feature",
+ "links": [
+  {
+   "rel": "collection",
+   "type": "application/json",
+   "href": "https://stac.dataspace.copernicus.eu/v1/collections/sentinel-2-l2a"
+  },
+  {
+   "rel": "parent",
+   "type": "application/json",
+   "href": "https://stac.dataspace.copernicus.eu/v1/collections/sentinel-2-l2a"
+  },
+  {
+   "rel": "root",
+   "type": "application/json",
+   "href": "https://stac.dataspace.copernicus.eu/v1/"
+  },
+  {
+   "rel": "self",
+   "type": "application/geo+json",
+   "href": "https://stac.dataspace.copernicus.eu/v1/collections/sentinel-2-l2a/items/S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431"
+  },
+  {
+   "rel": "enclosure",
+   "href": "s3://eodata/Sentinel-2/MSI/L2A_N0500/2022/12/27/S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE/",
+   "type": "application/x-directory",
+   "title": "S3 path to source directory",
+   "auth:refs": [
+    "s3"
+   ],
+   "storage:refs": [
+    "cdse-s3",
+    "creodias-s3"
+   ]
+  },
+  {
+   "rel": "version-history",
+   "href": "https://trace.dataspace.copernicus.eu/api/v1/traces/name/S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE.zip",
+   "type": "application/json",
+   "title": "Product history record from the CDSE traceability service"
+  }
+ ],
+ "assets": {
+  "B03_10m": {
+   "href": "s3://eodata/Sentinel-2/MSI/L2A_N0500/2022/12/27/S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE/GRANULE/L2A_T50HMK_A039239_20221227T021513/IMG_DATA/R10m/T50HMK_20221227T021341_B03_10m.jp2",
+   "bands": [
+    {
+     "name": "B03",
+     "description": "Green (band 3)",
+     "eo:common_name": "green",
+     "eo:center_wavelength": 0.56,
+     "eo:full_width_half_max": 0.291
+    }
+   ],
+   "roles": [
+    "data",
+    "reflectance",
+    "sampling:original",
+    "gsd:10m"
+   ],
+   "alternate": {
+    "https": {
+     "href": "https://download.dataspace.copernicus.eu/odata/v1/Products(710b1ed7-13cf-4b93-ad03-81edf363d2af)/Nodes(S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE)/Nodes(GRANULE)/Nodes(L2A_T50HMK_A039239_20221227T021513)/Nodes(IMG_DATA)/Nodes(R10m)/Nodes(T50HMK_20221227T021341_B03_10m.jp2)/$value",
+     "auth:refs": [
+      "oidc"
+     ],
+     "storage:refs": [],
+     "alternate:name": "HTTPS"
+    }
+   },
+   "auth:refs": [
+    "s3"
+   ],
+   "file:size": 121969635,
+   "proj:bbox": [
+    399960,
+    6390220,
+    509760,
+    6500020
+   ],
+   "proj:code": "EPSG:32750",
+   "storage:refs": [
+    "cdse-s3",
+    "creodias-s3"
+   ],
+   "view:azimuth": 285.998215627076,
+   "file:checksum": "16203dc4de7ef318a23c227b1e7c7e26d90a52e16d8206be6998d4befe359658a686",
+   "proj:transform": [
+    10,
+    0,
+    399960,
+    0,
+    -10,
+    6500020
+   ],
+   "file:local_path": "S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE/GRANULE/L2A_T50HMK_A039239_20221227T021513/IMG_DATA/R10m/T50HMK_20221227T021341_B03_10m.jp2",
+   "view:incidence_angle": 7.64217022811408,
+   "gsd": 10,
+   "type": "image/jp2",
+   "title": "Green (band 3) - 10m",
+   "nodata": 0,
+   "data_type": "uint16",
+   "proj:shape": [
+    10980,
+    10980
+   ],
+   "raster:scale": 0.0001,
+   "raster:offset": -0.1,
+   "alternate:name": "S3"
+  },
+  "B04_10m": {
+   "href": "s3://eodata/Sentinel-2/MSI/L2A_N0500/2022/12/27/S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE/GRANULE/L2A_T50HMK_A039239_20221227T021513/IMG_DATA/R10m/T50HMK_20221227T021341_B04_10m.jp2",
+   "bands": [
+    {
+     "name": "B04",
+     "description": "Red (band 4)",
+     "eo:common_name": "red",
+     "eo:center_wavelength": 0.665,
+     "eo:full_width_half_max": 0.342
+    }
+   ],
+   "roles": [
+    "data",
+    "reflectance",
+    "sampling:original",
+    "gsd:10m"
+   ],
+   "alternate": {
+    "https": {
+     "href": "https://download.dataspace.copernicus.eu/odata/v1/Products(710b1ed7-13cf-4b93-ad03-81edf363d2af)/Nodes(S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE)/Nodes(GRANULE)/Nodes(L2A_T50HMK_A039239_20221227T021513)/Nodes(IMG_DATA)/Nodes(R10m)/Nodes(T50HMK_20221227T021341_B04_10m.jp2)/$value",
+     "auth:refs": [
+      "oidc"
+     ],
+     "storage:refs": [],
+     "alternate:name": "HTTPS"
+    }
+   },
+   "auth:refs": [
+    "s3"
+   ],
+   "file:size": 126850589,
+   "proj:bbox": [
+    399960,
+    6390220,
+    509760,
+    6500020
+   ],
+   "proj:code": "EPSG:32750",
+   "storage:refs": [
+    "cdse-s3",
+    "creodias-s3"
+   ],
+   "view:azimuth": 286.027579607631,
+   "file:checksum": "1620e0d7736fdd30dd9106da028d83b8938d4e48090a3ef10f5da722a1ee00152b57",
+   "proj:transform": [
+    10,
+    0,
+    399960,
+    0,
+    -10,
+    6500020
+   ],
+   "file:local_path": "S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE/GRANULE/L2A_T50HMK_A039239_20221227T021513/IMG_DATA/R10m/T50HMK_20221227T021341_B04_10m.jp2",
+   "view:incidence_angle": 7.6756469644653,
+   "gsd": 10,
+   "type": "image/jp2",
+   "title": "Red (band 4) - 10m",
+   "nodata": 0,
+   "data_type": "uint16",
+   "proj:shape": [
+    10980,
+    10980
+   ],
+   "raster:scale": 0.0001,
+   "raster:offset": -0.1,
+   "alternate:name": "S3"
+  },
+  "B08_10m": {
+   "href": "s3://eodata/Sentinel-2/MSI/L2A_N0500/2022/12/27/S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE/GRANULE/L2A_T50HMK_A039239_20221227T021513/IMG_DATA/R10m/T50HMK_20221227T021341_B08_10m.jp2",
+   "bands": [
+    {
+     "name": "B08",
+     "description": "NIR 1 (band 8)",
+     "eo:common_name": "nir",
+     "eo:center_wavelength": 0.833,
+     "eo:full_width_half_max": 0.454
+    }
+   ],
+   "roles": [
+    "data",
+    "reflectance",
+    "sampling:original",
+    "gsd:10m"
+   ],
+   "alternate": {
+    "https": {
+     "href": "https://download.dataspace.copernicus.eu/odata/v1/Products(710b1ed7-13cf-4b93-ad03-81edf363d2af)/Nodes(S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE)/Nodes(GRANULE)/Nodes(L2A_T50HMK_A039239_20221227T021513)/Nodes(IMG_DATA)/Nodes(R10m)/Nodes(T50HMK_20221227T021341_B08_10m.jp2)/$value",
+     "auth:refs": [
+      "oidc"
+     ],
+     "storage:refs": [],
+     "alternate:name": "HTTPS"
+    }
+   },
+   "auth:refs": [
+    "s3"
+   ],
+   "file:size": 130844370,
+   "proj:bbox": [
+    399960,
+    6390220,
+    509760,
+    6500020
+   ],
+   "proj:code": "EPSG:32750",
+   "storage:refs": [
+    "cdse-s3",
+    "creodias-s3"
+   ],
+   "view:azimuth": 285.958164202614,
+   "file:checksum": "1620df8037879f3f07a8344c4d6de48a15727a16de33b96157044a7d24550aebec01",
+   "proj:transform": [
+    10,
+    0,
+    399960,
+    0,
+    -10,
+    6500020
+   ],
+   "file:local_path": "S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE/GRANULE/L2A_T50HMK_A039239_20221227T021513/IMG_DATA/R10m/T50HMK_20221227T021341_B08_10m.jp2",
+   "view:incidence_angle": 7.61438222452325,
+   "gsd": 10,
+   "type": "image/jp2",
+   "title": "NIR 1 (band 8) - 10m",
+   "nodata": 0,
+   "data_type": "uint16",
+   "proj:shape": [
+    10980,
+    10980
+   ],
+   "raster:scale": 0.0001,
+   "raster:offset": -0.1,
+   "alternate:name": "S3"
+  },
+  "B11_20m": {
+   "href": "s3://eodata/Sentinel-2/MSI/L2A_N0500/2022/12/27/S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE/GRANULE/L2A_T50HMK_A039239_20221227T021513/IMG_DATA/R20m/T50HMK_20221227T021341_B11_20m.jp2",
+   "bands": [
+    {
+     "name": "B11",
+     "description": "SWIR 1 (band 11)",
+     "eo:common_name": "swir16",
+     "eo:center_wavelength": 1.614,
+     "eo:full_width_half_max": 0.841
+    }
+   ],
+   "roles": [
+    "data",
+    "reflectance",
+    "sampling:original",
+    "gsd:20m"
+   ],
+   "alternate": {
+    "https": {
+     "href": "https://download.dataspace.copernicus.eu/odata/v1/Products(710b1ed7-13cf-4b93-ad03-81edf363d2af)/Nodes(S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE)/Nodes(GRANULE)/Nodes(L2A_T50HMK_A039239_20221227T021513)/Nodes(IMG_DATA)/Nodes(R20m)/Nodes(T50HMK_20221227T021341_B11_20m.jp2)/$value",
+     "auth:refs": [
+      "oidc"
+     ],
+     "storage:refs": [],
+     "alternate:name": "HTTPS"
+    }
+   },
+   "auth:refs": [
+    "s3"
+   ],
+   "file:size": 33179617,
+   "proj:bbox": [
+    399960,
+    6390220,
+    509760,
+    6500020
+   ],
+   "proj:code": "EPSG:32750",
+   "storage:refs": [
+    "cdse-s3",
+    "creodias-s3"
+   ],
+   "view:azimuth": 285.975765754113,
+   "file:checksum": "1620ad0f2199a4976f253c1e8bf1c28c4ee71ceaa0848cc153fd590f733e60e2a7d0",
+   "proj:transform": [
+    20,
+    0,
+    399960,
+    0,
+    -20,
+    6500020
+   ],
+   "file:local_path": "S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE/GRANULE/L2A_T50HMK_A039239_20221227T021513/IMG_DATA/R20m/T50HMK_20221227T021341_B11_20m.jp2",
+   "view:incidence_angle": 7.71444917452767,
+   "gsd": 20,
+   "type": "image/jp2",
+   "title": "SWIR 1 (band 11) - 20m",
+   "nodata": 0,
+   "data_type": "uint16",
+   "proj:shape": [
+    5490,
+    5490
+   ],
+   "raster:scale": 0.0001,
+   "raster:offset": -0.1,
+   "alternate:name": "S3"
+  },
+  "SCL_20m": {
+   "href": "s3://eodata/Sentinel-2/MSI/L2A_N0500/2022/12/27/S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE/GRANULE/L2A_T50HMK_A039239_20221227T021513/IMG_DATA/R20m/T50HMK_20221227T021341_SCL_20m.jp2",
+   "roles": [
+    "data",
+    "sampling:original",
+    "gsd:20m"
+   ],
+   "title": "Scene classification map (SCL) - 20m",
+   "alternate": {
+    "https": {
+     "href": "https://download.dataspace.copernicus.eu/odata/v1/Products(710b1ed7-13cf-4b93-ad03-81edf363d2af)/Nodes(S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE)/Nodes(GRANULE)/Nodes(L2A_T50HMK_A039239_20221227T021513)/Nodes(IMG_DATA)/Nodes(R20m)/Nodes(T50HMK_20221227T021341_SCL_20m.jp2)/$value",
+     "auth:refs": [
+      "oidc"
+     ],
+     "storage:refs": [],
+     "alternate:name": "HTTPS"
+    }
+   },
+   "auth:refs": [
+    "s3"
+   ],
+   "file:size": 2832689,
+   "proj:bbox": [
+    399960,
+    6390220,
+    509760,
+    6500020
+   ],
+   "proj:code": "EPSG:32750",
+   "storage:refs": [
+    "cdse-s3",
+    "creodias-s3"
+   ],
+   "file:checksum": "16208c6539bd564792164dbfef6c0f4e0fa5fefc23dd237ba6441f7f3eb262b75de6",
+   "proj:transform": [
+    20,
+    0,
+    399960,
+    0,
+    -20,
+    6500020
+   ],
+   "file:local_path": "S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE/GRANULE/L2A_T50HMK_A039239_20221227T021513/IMG_DATA/R20m/T50HMK_20221227T021341_SCL_20m.jp2",
+   "classification:classes": [
+    {
+     "name": "no_data",
+     "value": 0,
+     "nodata": true,
+     "percentage": 4.075992
+    },
+    {
+     "name": "saturated_or_defective",
+     "value": 1,
+     "percentage": 0.0
+    },
+    {
+     "name": "dark_area_pixels",
+     "value": 2,
+     "percentage": 0.146149
+    },
+    {
+     "name": "cloud_shadows",
+     "value": 3,
+     "percentage": 0.146644
+    },
+    {
+     "name": "vegetation",
+     "value": 4,
+     "percentage": 32.218981
+    },
+    {
+     "name": "not_vegetated",
+     "value": 5,
+     "percentage": 62.260133
+    },
+    {
+     "name": "water",
+     "value": 6,
+     "percentage": 0.136364
+    },
+    {
+     "name": "unclassified",
+     "value": 7,
+     "percentage": 0.500166
+    },
+    {
+     "name": "cloud_medium_probability",
+     "value": 8,
+     "percentage": 0.9206580000000001
+    },
+    {
+     "name": "cloud_high_probability",
+     "value": 9,
+     "percentage": 0.223765
+    },
+    {
+     "name": "thin_cirrus",
+     "value": 10,
+     "percentage": 3.447143
+    },
+    {
+     "name": "snow",
+     "value": 11,
+     "percentage": 0.0
+    }
+   ],
+   "gsd": 20,
+   "type": "image/jp2",
+   "nodata": 0,
+   "data_type": "uint8",
+   "proj:shape": [
+    5490,
+    5490
+   ],
+   "alternate:name": "S3"
+  },
+  "product_metadata": {
+   "href": "s3://eodata/Sentinel-2/MSI/L2A_N0500/2022/12/27/S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE/MTD_MSIL2A.xml",
+   "roles": [
+    "metadata"
+   ],
+   "alternate": {
+    "https": {
+     "href": "https://download.dataspace.copernicus.eu/odata/v1/Products(710b1ed7-13cf-4b93-ad03-81edf363d2af)/Nodes(S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE)/Nodes(MTD_MSIL2A.xml)/$value",
+     "auth:refs": [
+      "oidc"
+     ],
+     "storage:refs": [],
+     "alternate:name": "HTTPS"
+    }
+   },
+   "auth:refs": [
+    "s3"
+   ],
+   "file:size": 54702,
+   "storage:refs": [
+    "cdse-s3",
+    "creodias-s3"
+   ],
+   "file:checksum": "d5012015b7b9909ee2c1a46c4403ac86f3737d2a67e43c4318e06b86307fd65af1ec35",
+   "file:local_path": "S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE/MTD_MSIL2A.xml",
+   "type": "application/xml",
+   "title": "MTD_MSIL2A.xml",
+   "alternate:name": "S3"
+  }
+ },
+ "geometry": {
+  "type": "Polygon",
+  "coordinates": [
+   [
+    [
+     117.10336721172487,
+     -32.027978430793134
+    ],
+    [
+     117.10292354750234,
+     -31.634964289712446
+    ],
+    [
+     115.94510912287879,
+     -31.630647897508723
+    ],
+    [
+     115.93365065034844,
+     -32.62105297053865
+    ],
+    [
+     116.94649708624424,
+     -32.624933706963745
+    ],
+    [
+     116.95100301656946,
+     -32.6078555872075
+    ],
+    [
+     116.98998202318808,
+     -32.46056735728327
+    ],
+    [
+     117.02883478174184,
+     -32.31311355758699
+    ],
+    [
+     117.06741945998766,
+     -32.16550628580363
+    ],
+    [
+     117.10336721172487,
+     -32.027978430793134
+    ]
+   ]
+  ]
+ },
+ "collection": "sentinel-2-l2a",
+ "properties": {
+  "gsd": 10,
+  "created": "2025-06-03T23:04:22.673000Z",
+  "expires": "2262-01-01T00:00:00.000000Z",
+  "updated": "2026-11-16T21:20:19.601525Z",
+  "_private": {
+   "visible": true,
+   "product_name": "S2A_MSIL2A_20221227T021341_N0510_R060_T50HMK_20240807T115431.SAFE",
+   "product_size": 1178286147,
+   "product_uuid": "710b1ed7-13cf-4b93-ad03-81edf363d2af"
+  },
+  "datetime": "2022-12-27T02:13:41.024000Z",
+  "platform": "sentinel-2a",
+  "grid:code": "MGRS-50HMK",
+  "published": "2025-06-20T01:47:45.800102Z",
+  "statistics": {
+   "water": 0.136364,
+   "nodata": 4.075992,
+   "dark_area": 0.146149,
+   "vegetation": 32.218981,
+   "thin_cirrus": 3.447143,
+   "cloud_shadow": 0.146644,
+   "unclassified": 0.500166,
+   "not_vegetated": 62.260133,
+   "high_proba_clouds": 0.223765,
+   "medium_proba_clouds": 0.9206580000000001,
+   "saturated_defective": 0.0
+  },
+  "instruments": [
+   "msi"
+  ],
+  "auth:schemes": {
+   "s3": {
+    "type": "s3"
+   },
+   "oidc": {
+    "type": "openIdConnect",
+    "openIdConnectUrl": "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/.well-known/openid-configuration"
+   }
+  },
+  "end_datetime": "2022-12-27T02:13:41.024000Z",
+  "product:type": "S2MSI2A",
+  "view:azimuth": 286.0063343681014,
+  "constellation": "sentinel-2",
+  "eo:snow_cover": 0.0,
+  "eo:cloud_cover": 4.59,
+  "start_datetime": "2022-12-27T02:13:41.024000Z",
+  "sat:orbit_state": "descending",
+  "storage:schemes": {
+   "cdse-s3": {
+    "type": "custom-s3",
+    "class": "hot",
+    "title": "Copernicus Data Space Ecosystem S3",
+    "platform": "https://eodata.dataspace.copernicus.eu",
+    "description": "This endpoint provides access to EO data which is stored on the object storage of both CloudFerro Cloud and OpenTelekom Cloud (OTC). See the [documentation](https://documentation.dataspace.copernicus.eu/APIs/S3.html) for more information, including how to get credentials.",
+    "requester_pays": false
+   },
+   "creodias-s3": {
+    "type": "custom-s3",
+    "class": "hot",
+    "title": "CREODIAS S3",
+    "platform": "https://eodata.cloudferro.com",
+    "description": "Comprehensive Earth Observation Data (EODATA) archive offered by CREODIAS as a commercial part of CDSE, designed to provide users with access to a vast repository of satellite data without predefined quota limits.",
+    "requester_pays": true
+   }
+  },
+  "eopf:datatake_id": "GS2A_20221227T021341_039239_N05.10",
+  "processing:level": "L2",
+  "view:sun_azimuth": 76.5722652762476,
+  "eopf:datastrip_id": "S2A_OPER_MSI_L2A_DS_S2RP_20240807T115431_S20221227T021513_N05.10",
+  "processing:version": "05.10",
+  "product:timeliness": "PT24H",
+  "sat:absolute_orbit": 39239,
+  "sat:relative_orbit": 60,
+  "view:sun_elevation": 64.5936411302745,
+  "processing:datetime": "2024-08-07T11:54:31.000000Z",
+  "processing:facility": "ESA",
+  "processing:software": {
+   "eometadatatool": "0"
+  },
+  "eopf:instrument_mode": "INS-NOBS",
+  "eopf:origin_datetime": "2025-06-03T23:04:22.673000Z",
+  "view:incidence_angle": 7.720391004285274,
+  "product:timeliness_category": "NRT",
+  "sat:platform_international_designator": "2015-028A"
+ },
+ "stac_extensions": [
+  "https://cs-si.github.io/eopf-stac-extension/v1.2.0/schema.json",
+  "https://stac-extensions.github.io/alternate-assets/v1.2.0/schema.json",
+  "https://stac-extensions.github.io/authentication/v1.1.0/schema.json",
+  "https://stac-extensions.github.io/classification/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/eo/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+  "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+  "https://stac-extensions.github.io/processing/v1.2.0/schema.json",
+  "https://stac-extensions.github.io/product/v1.0.0/schema.json",
+  "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/raster/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/sat/v1.1.0/schema.json",
+  "https://stac-extensions.github.io/storage/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/timestamps/v1.1.0/schema.json",
+  "https://stac-extensions.github.io/view/v1.1.0/schema.json"
+ ],
+ "stac_version": "1.1.0"
+}
