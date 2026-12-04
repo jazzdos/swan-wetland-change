@@ -12,15 +12,35 @@ all start at 2022-12. The Copernicus Data Space Ecosystem (CDSE) serves ESA's
 2024 reprocessing of those months at baseline 05.10. Product names carry
 N0510, and the eodata keys sit under `s3://eodata/Sentinel-2/MSI/L2A_N0500/`.
 
-Measured on 2026-11-16 and 2026-11-17 by uncommitted scratch probes:
+The first draft of this ADR quoted figures from probes run on 2026-11-16 and
+2026-11-17 over the Ramsar-only bbox (115.61389, -33.10388, 116.04035,
+-31.70659): 216 items in 2022, 187 items on 186 acquisitions, a fill of 185,
+and 80 c1 and 81 CDSE overlap items with their per-tile split. The approved
+scope rule and `discover` use the AOI as `_load` computes it on
+`config/pipeline.toml` (27 Ramsar plus 1404 DEA Waterbodies polygons, bbox
+115.5095, -33.25992, 116.41971, -31.49306). The gap and overlap figures below
+were re-measured on 2026-12-04 from STAC metadata only (CDSE
+`https://stac.dataspace.copernicus.eu/v1` collection `sentinel-2-l2a` and Earth
+Search `sentinel-2-c1-l2a`) with `wetland_change.sources.cdse.scope`,
+`config/cdse-backfill.toml` and `config/cdse-overlap.toml`. The band-asset and
+guard observations that follow were made on 2026-11-16 and 2026-11-17.
 
-- The CDSE STAC collection `sentinel-2-l2a` over the AOI bbox with cloud cover
-  below 20 percent has 216 items in 2022, all N0510.
-- From 2022-01-01 to 2022-11-30 there are 187 items on 186 acquisitions
-  (sensing time, relative orbit, tile). One acquisition (S2B 2022-02-25 R060
-  T50HMK) has two products. c1 holds 1 of the 186 and CDSE lacks none that c1
-  holds, so the fill is 185 acquisitions (50HLJ 25, 50HLK 33, 50HMJ 28, 50HMK
-  30, 50JLL 34, 50JML 35).
+- Measured 2026-12-04: the CDSE STAC collection `sentinel-2-l2a` over the AOI
+  bbox with cloud cover below 20 percent has 283 items on 282 acquisitions in
+  2022, all N0510.
+- Measured 2026-12-04: from 2022-01-01 to 2022-11-30 there are 245
+  cloud-passing items on 244 acquisitions (sensing time, relative orbit, tile).
+  Of these, 29 are outside every AOI polygon, 1 acquisition is held by c1 (S2A
+  2022-03-22 T50JLL, c1 item `S2A_T50JLL_20220322T022405_L2A`) and 1 item is a
+  superseded duplicate. CDSE lacks none that c1 holds. The admitted fill is 214
+  items (50HLJ 25, 50HLK 33, 50HMJ 55, 50HMK 32, 50JLL 34, 50JML 35).
+- Measured 2026-12-04: the fill is 185 items from relative orbit R060 (50HLJ 25,
+  50HLK 33, 50HMJ 28, 50HMK 30, 50JLL 34, 50JML 35) and 29 from R017 (50HMJ 27,
+  50HMK 2), so R017 is 29 of 214, 13.6 percent. Each R017 pass touches 1 to 32
+  polygons, all DEA Waterbodies, and none touches a Ramsar polygon. `discover`
+  admits the same kind of pass from c1 (24 of the 140 admitted c1 items from
+  2023-01 to 2023-06 are R017). The R060 part of 185 equals the fill quoted in
+  the first draft.
 - Band assets (B03_10m, B04_10m, B08_10m, B11_20m, SCL_20m) are JP2 files, plus
   product metadata (`MTD_MSIL2A.xml`). There is no `raster:bands` array. Each
   band asset carries `raster:scale` 0.0001, `raster:offset` -0.1, nodata 0,
@@ -28,11 +48,15 @@ Measured on 2026-11-16 and 2026-11-17 by uncommitted scratch probes:
   `file:checksum` (a multihash with prefix 1620, read as sha3-256). The sampled
   XML gives PROCESSING_BASELINE 05.10, BOA_QUANTIFICATION_VALUE 10000 and
   BOA_ADD_OFFSET -1000 per band.
-- Overlap: from 2022-12-01 to 2023-02-28 Earth Search c1 holds 80 items, all
-  baseline 05.09, and CDSE holds 81, all N0510. No product name is shared and
-  all 80 c1 acquisitions have a CDSE counterpart. The overlap test therefore
-  compares two processing baselines of one acquisition and cannot require
-  identical values.
+- Overlap, measured 2026-12-04: from 2022-12-01 to 2023-02-28 Earth Search c1
+  holds 95 admitted items on 95 acquisitions, all baseline 05.09, with none
+  rejected (R060 80, R017 15; 50HLJ 12, 50HLK 12, 50HMJ 27, 50HMK 15, 50JLL 14,
+  50JML 15). CDSE holds 96 admitted items, all N0510 (R060 81, R017 15; 50HLJ
+  12, 50HLK 12, 50HMJ 27, 50HMK 15, 50JLL 14, 50JML 16). All 95 c1 acquisitions
+  have a CDSE counterpart and CDSE has one extra (50JML R060). The earlier 80
+  and 81 equal the R060 counts. No product name is shared. The overlap test
+  therefore compares two processing baselines of one acquisition and cannot
+  require identical values.
 - Every c1 guard refuses a CDSE item today: the `StacConfig` validator in
   `config.py`, `parse_item`, and `verify --run-id` re-parsing the ledger
   `source_item`.
@@ -166,9 +190,11 @@ approves them in a dated LEARNINGS.md amendment committed before that run:
 
 ## Evidence
 
-The metadata counts under Context and the probe timings under Rejected
-alternatives were measured on
-2026-11-16 and 2026-11-17 by uncommitted scratch probes. One CDSE product
+The gap and overlap counts under Context were re-measured on 2026-12-04 by an
+uncommitted probe script that calls the scope module over the AOI as `discover`
+computes it. The band-asset and guard observations under Context and the probe
+timings under Rejected alternatives were measured on 2026-11-16 and 2026-11-17
+by uncommitted scratch probes. One CDSE product
 (`S2A_MSIL2A_20221127T021341_N0510_R060_T50JML_20240803T071855`) was read as
 1024-pixel windows for the timing figures.
 
@@ -180,6 +206,8 @@ The overlap result will be recorded here after the decision run.
 ## Limits
 
 - The thresholds O1 to O3 are unmeasured proposals.
+- The overlap run keeps the 96 CDSE overlap downloads on local disk until the
+  report is committed: about 40 GB (96 x 412 MB = 39,552 MB).
 - If 05.10 changed the SCL cloud mask materially, O1 can fail on clear-mask
   differences alone. The reported `valid_fraction` differences show whether it
   did.
@@ -192,8 +220,14 @@ The overlap result will be recorded here after the decision run.
   results and the Spearman series, so the merge records new results in a new
   section.
 - The merge date depends on st-b6bf's sample close.
-- Transfer is about 110 GB for 185 gap scenes and 80 overlap scenes, about 2.5
-  hours sequentially. CDSE S3 quotas are to be checked before the full run.
+- Transfer, at the measured rate of about 412 MB and 31 s per scene, is the 214
+  gap scenes plus the 96 CDSE overlap scenes that `backfill-cdse
+  --keep-downloads` downloads: 310 scenes, about 128 GB and about 2.7 hours
+  sequentially (310 x 412 MB = 127,720 MB; 310 x 31 s = 9,610 s). This replaces
+  the earlier 110 GB and 2.5 hours for 185 and 80 scenes. CDSE S3 quotas are to
+  be checked before the full run.
+- The counts under Context are dated 2026-12-04. CDSE or Earth Search may add
+  or change items, so the run recounts.
 - Access depends on an eodata key pair in 1Password valid to 2027-11-01. It is
   never printed or stored.
 - Gap rows are verified only against DEA Waterbodies and DEA NBART, with
