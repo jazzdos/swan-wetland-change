@@ -197,6 +197,7 @@ follow the Copernicus Sentinel data terms.
 | DEA Sentinel-2 ARD NBART `ga_s2am_ard_3`, `ga_s2bm_ard_3`, `ga_s2cm_ard_3` | NDVI reference | CC BY 4.0 |
 | Microsoft Planetary Computer `sentinel-2-l2a` | Pixel identity reference | Copernicus Sentinel data terms |
 | Copernicus Data Space STAC `sentinel-2-l2a` | Discovery and freshness counts | Copernicus Sentinel data terms |
+| Copernicus Data Space eodata S3 products, processing baseline 05.10 (`s3://eodata/Sentinel-2/MSI/L2A_N0500/`) | Staged source for 2022-01 to 2022-11 (ADR 0018), read with S3 keys held in 1Password, not yet in the output store | Copernicus Sentinel data terms |
 
 The published files carry the DEA attribution described under Run stages,
 term T1 of `docs/research/2026-11-14-public-release-licences.md`. They also
@@ -387,6 +388,79 @@ uv run pytest -q
 
 Live tests (`uv run pytest -m live`) reach Earth Search, Planetary Computer
 and DEA and are excluded from the default suite.
+
+### Staged CDSE backfill
+
+`backfill-cdse` downloads Copernicus Data Space (CDSE) Sentinel-2 L2A products
+at processing baseline 05.10 for acquisitions from 2022-01 to 2022-11 from the
+eodata S3 endpoint into a local staging directory. It processes each product
+through the same `process_scene` stages as `backfill`, with no DEA Water
+Observations lookup, so `dea_wo_agreement` stays null (ADR 0009). ADR 0018 is
+Proposed. Its output enters the output store only through the merge steps of
+ADR 0018, after the decision files of st-b6bf are committed and ADR 0018 is
+accepted. Until then it is staged only.
+
+The S3 keys are in 1Password, vault `luminosity`, item `swan-wetland`. The field
+`credential` is the access key and the field `password` is the secret key. The
+command reads them from `CDSE_S3_ACCESS_KEY` and `CDSE_S3_SECRET_KEY` and exits
+1 before any network call when either is missing. This loads them without
+echoing and runs the command with the AWS variables removed:
+
+```sh
+export CDSE_S3_ACCESS_KEY=$(op item get swan-wetland --vault luminosity --fields label=credential --reveal)
+export CDSE_S3_SECRET_KEY=$(op item get swan-wetland --vault luminosity --fields label=password --reveal)
+env -u AWS_PROFILE -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN \
+  uv run wetland-change backfill-cdse --start 2022-01-01 --end 2022-11-30 \
+  --output-root /path/to/staging/cdse-2022
+```
+
+Never print, log, commit or store the keys. Do not run `echo` or `set -x` on
+them.
+
+Options:
+
+- `--start`: first acquisition date, UTC, inclusive, format YYYY-MM-DD. Required.
+- `--end`: last acquisition date, UTC, inclusive, format YYYY-MM-DD. Required.
+- `--output-root`: a local staging directory. Required. A URL such as `s3://` or
+  any other scheme is refused.
+- `--config`: pipeline TOML, default `config/pipeline.toml`.
+- `--cdse-config`: CDSE backfill TOML, default `config/cdse-backfill.toml`.
+  `config/cdse-overlap.toml` is the overlap-window config (2022-12-01 to
+  2023-02-28), used with `--keep-downloads`.
+- `--keep-downloads`: keep each product's downloaded files in the cache after
+  processing. By default they are deleted.
+- `--now`: run time as YYYY-MM-DD[THH:MM:SS]. A value without a zone is read as
+  local time on this machine, then converted to UTC. Omitted means the current
+  time.
+- `--help`: show the option list and exit.
+
+The download cache is `scratch/cdse-cache` by default (`cache_dir` in
+`config/cdse-backfill.toml`, relative to the working directory, gitignored).
+Each product gets one folder in it, deleted after the product is processed
+unless `--keep-downloads` is set.
+
+The three local staging roots used in the ADR 0018 work are
+`/Users/jarrodbaker/Documents/swan-wetland-change-data/staging/overlap-c1`,
+`/Users/jarrodbaker/Documents/swan-wetland-change-data/staging/overlap-cdse` and
+`/Users/jarrodbaker/Documents/swan-wetland-change-data/staging/cdse-2022`. They
+are outside the repository and are never the output store.
+
+Each run writes a run manifest `runs/<run_id>.json` and a downloads manifest
+`cdse/downloads-<run_id>.json` under the staging root. A rerun skips items the
+staging ledger already holds as succeeded or exhausted (failed three times) for
+the same item id and `updated` time, and does not rewrite refusals already
+logged for the same reason.
+
+Exit codes:
+
+- 1: a key variable is missing.
+- 2: at least one scene failed.
+- 3: eodata answered 401 or 403. The run stops early and still writes the
+  ledger part and both manifests for the items that finished.
+
+Scale, from ADR 0018: 214 gap acquisitions, about 88 GB downloaded and deleted
+product by product. The 96 overlap downloads kept with `--keep-downloads` are
+about 40 GB.
 
 ## Querying with DuckDB
 
