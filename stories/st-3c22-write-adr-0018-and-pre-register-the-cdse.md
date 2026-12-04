@@ -5,10 +5,10 @@ type: chore
 epic: st-3d0f
 priority: P1
 depends_on: []
-touches: [docs/decisions/**, LEARNINGS.md, AGENTS.md]
+touches: [AGENTS.md, LEARNINGS.md, docs/decisions/0018-cdse-baseline-0510-for-the-2022-gap.md]
 exclusive: false
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-04
 ---
 ## Description
 
@@ -52,3 +52,25 @@ Docs only; no code.
 - CDSE eodata S3 keys: 1Password vault `luminosity`, item `swan-wetland`; field `credential` is the access key, field `password` the secret. Load them as `CDSE_S3_ACCESS_KEY=$(op item get swan-wetland --vault luminosity --fields label=credential --reveal)` and `CDSE_S3_SECRET_KEY=$(op item get swan-wetland --vault luminosity --fields label=password --reveal)` with `AWS_PROFILE` and the `AWS_*` key variables unset. Never print, log, commit or store them.
 - Run Python that reads downloaded files with `-I`. Docs use flat prose and no em dashes. Every dataset first used gets a `data/SOURCES.md` row in the same commit (AGENTS.md).
 - Gates, one per line: `uv run ruff check src tests scripts`, `uv run ruff format --check src tests scripts`, `uv run mypy src scripts`, `uv run pytest -q`.
+
+## Implementation Plan
+
+## Findings from the worktree
+
+Explored /Users/jarrodbaker/Documents/swan-wetland-change/.worktrees/st-3c22 (HEAD 4f20c85). Nothing blocks the story:
+- docs/decisions/ holds 0001-0013, 0016, 0017. 0014 and 0015 are not committed yet (reserved), so 0018 is free and no test globs the directory (tests use per-number globs 0007 to 0012 and named files only).
+- ADR 0012 and 0013 start with a title line, a blank line and a Status line. The acceptance criterion needs the Status on line 2, so the new ADR has NO blank line between title and Status.
+- LEARNINGS.md ends with the section `## Live run findings` (line 909) and has no em dashes. AGENTS.md has no em dashes. tests/test_repo_hygiene.py fails if LEARNINGS.md names a gitignored `scratch/*.py` or `scratch/*.sh` path, so the new section must name no such path.
+- tests/test_licence.py reads AGENTS.md and needs the sentence "Ramsar sites (DBCA-010, CC BY-NC 4.0) are the reporting unit" intact after whitespace normalisation. Do not touch that bullet.
+- `grep -c` counts lines, so "ADR 0018" must appear on at least three separate lines of AGENTS.md and must never be split across a line break.
+- `water_pixels(setting, stack, clear)` in src/wetland_change/stats.py and `clear_mask(scl, *bands)` in src/wetland_change/mask.py exist as the story describes; `verify.min_clear_pixels` defaults to 100 and `stac.cloud_cover_max` is a config field (20.0 in config/pipeline.toml). Read only; no code changes.
+- data/external is absent in the worktree and must be symlinked from the main checkout before pytest (never committed).
+
+## Steps
+
+1. Write docs/decisions/0018-cdse-baseline-0510-for-the-2022-gap.md (task t1). Proves: acceptance 1, 2, 5 (grep checks).
+2. Append the section `## Pre-registered rules (CDSE overlap, <date>)` to LEARNINGS.md (task t2). Append only. Proves: acceptance 3 and 5 (numstat shows 0 deleted lines; heading regex; O1 to O3 and matched-row text present).
+3. Edit AGENTS.md (task t3): two rules and one locked decision gain a clause pointing at ADR 0018, each on its own line carrying "ADR 0018". Proves acceptance 4.
+4. Verify (task v1, after t1 to t3): the acceptance greps, the four gates in order, and that none of the byte-identical paths changed. No new tests: the story is docs only, and the acceptance greps are run ad hoc rather than committed.
+
+All three documents share one date, the output of `date +%F` on the day of the commit. Task v1 checks they agree.

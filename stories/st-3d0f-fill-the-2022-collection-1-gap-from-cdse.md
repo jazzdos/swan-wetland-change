@@ -7,7 +7,8 @@ depends_on: []
 touches: []
 exclusive: false
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-04
+parked_complexity: routine
 ---
 ## Description
 
@@ -31,3 +32,7 @@ Children, in dependency order: ADR 0018 and the overlap pre-registration; CDSE d
 ## Implementation Notes
 
 - 2026-11-17T13:04:13.691Z: 2026-11-17: the design doc is now committed on main at docs/plans/2026-11-17-cdse-2022-gap-design.md (Jarrod asked to commit and push), so story worktrees have it; the body's 'stays uncommitted' sentence is superseded.
+
+## Questions
+
+- 2026-12-04T04:55:01.099Z: The epic cannot progress in this run. st-3c22 (ADR 0018 and the CDSE overlap pre-registration) is in-review on branch story/st-3c22 (commit 4d0f1b6, all four gates passed), and all 13 remaining child stories depend on it. Merge mode is local, so it needs your merge. Options: (a) review and merge story/st-3c22 into main, then clear this park with 'story update st-3d0f --status todo' so a loop can take the children; (b) ask me to merge it; (c) request changes to ADR 0018 or the O1 to O3 thresholds first. The epic itself closes only when every child is done.
