@@ -48,7 +48,7 @@ Jarrod gave two answers on 2026-11-17.
 1. Stage now and merge later. The backfill is built, run and verified into
    local staging roots now. Rows enter the shared store only after st-b6bf's
    decision files are committed (its sample closes by 2026-12-31 at the
-   latest). The decisions held by st-b6bf and st-dd0d are not made here.
+   latest). ADR numbers 0014 and 0015 are held by st-b6bf and st-dd0d.
 2. A separate CDSE adapter, not a multi-source generalisation of `config`,
    `discover` and `parse_item`, and not synthetic c1 items. The generalisation
    was rejected because it changes code that st-b6bf's rows reuse and
@@ -58,11 +58,14 @@ Jarrod gave two answers on 2026-11-17.
 
 He then approved the design section by section on 2026-11-17
 (`docs/plans/2026-11-17-cdse-2022-gap-design.md`). The O1 to O3 thresholds
-below are proposals approved with the design. They are not measured. The
-minimum-sample floors (30 matched rows, 10 matched acquisitions, 30 finite O3
-rows) and the stop on a matched row with n = 0 were added by st-3c22. They are
-not in the approved design, and they need Jarrod's approval together with this
-ADR. Acceptance of this ADR needs Jarrod's approval after the overlap result.
+below are proposals approved with the design. They are not measured. Acceptance
+of this ADR needs Jarrod's approval after the overlap result.
+
+Decision (b) is an amendment made during story planning on 2026-11-17. The
+design, approved section by section, took scale and offset from
+`MTD_MSIL2A.xml` because the asset fields had not been seen (design lines
+36-39 and 107-111). The amendment is recorded in the design and carried by the
+story. Jarrod's approval of it is part of accepting this ADR.
 
 ## Decision
 
@@ -85,8 +88,11 @@ against `file:size` and `file:checksum`. The local files are read through the
 unchanged `process_scene`. The ledger `collection` is recorded as
 `sentinel-2-l2a`. The observation schema is unchanged.
 
-(d) Amendment of ADR 0001. The CDSE backfill is the one exception to "only
-collection `sentinel-2-c1-l2a`", for 2022-01 to 2022-11 acquisitions that c1
+(d) Amendment of ADR 0001. The CDSE backfill departs from two clauses of
+ADR 0001, the collection clause (only `sentinel-2-c1-l2a`) and "Scale and
+offset come from `raster:bands`"
+(`docs/decisions/0001-sentinel-2-collection-1-only.md` lines 18-19), for the
+CDSE backfill only. It applies to 2022-01 to 2022-11 acquisitions that c1
 lacks. Nothing from it enters the output store before this ADR is accepted.
 
 ## Pre-registration
@@ -97,16 +103,13 @@ The rules are in LEARNINGS.md under 'Pre-registered rules (CDSE overlap,
 - The overlap gate runs the existing `backfill` (c1) and a new
   `backfill-cdse --keep-downloads` over 2022-12-01 to 2023-02-28, into separate
   local staging roots.
-- O1: pooled water-call agreement over pixels clear in both sources is at
-  least 0.98.
+- O1: pooled water-call agreement over pixels clear in both sources, by
+  `clear_mask(scl, green, nir, swir16)`, is at least 0.98.
 - O2: the share of matched rows with |gap_pp| at most 5.0 is at least 0.95
   (the ADR 0006 clause).
 - O3: the median absolute `ndvi_median` difference over matched rows is at most
   0.02.
-- An overlap with fewer than 30 matched rows or 10 matched acquisitions is
-  inconclusive, not a pass. This floor was added by st-3c22 and is
-  not in the approved design.
-- Reported, not decisions: per-layer, per-tile and per-month O1 to O3, SCL class 6
+- Reported, not decisions: per-layer and per-tile O1 to O3, SCL class 6
   agreement, `valid_fraction` differences, and one-sided rows.
 - Gap-row checks, reported and not gating: the per-pass DEA Waterbodies wet
   fraction (within 10 pp and 3 days) and NDVI against DEA NBART, on the staged
@@ -114,20 +117,36 @@ The rules are in LEARNINGS.md under 'Pre-registered rules (CDSE overlap,
   `dea_wo_agreement` stays null, as for every backfill row (ADR 0009).
 - If O1 to O3 all hold, the overlap passes and this ADR may go to Jarrod for
   acceptance. If any fails, nothing merges and this ADR records the rejection.
+  A rule that cannot be computed does not hold, so it fails.
 
 The comparison script and its tests are committed before the decision run.
 
 Merge steps, after st-b6bf's decision files are committed:
 
-1. Append a dated LEARNINGS.md section re-testing H1 to H4 on the extended
-   history, leaving earlier results untouched, and recalibrate `spearman_min`
-   by ADR 0007's rule (floor to 0.01 of the lowest per-lake rho minus 0.02).
-2. Compute the threshold read-only over the store plus the staged rows.
-3. Copy the staged observations, ledger part and run manifest into the store
-   unchanged, and compare checksums.
-4. Run `compact-ledger`, `score --start 2022-01-01` and `build-catalogue`.
-5. Commit the `spearman_min` update in the same window (st-dd0d lists that
-   commit if its sample is open).
+1. Append a dated LEARNINGS.md section that pre-registers the re-test of H1 to
+   H4 on the extended history, leaves the recorded results untouched, and
+   states the `spearman_min` recalibration by ADR 0007's rule: the floor to
+   0.01 of the lowest per-lake rho minus 0.02.
+2. Compute the recalibrated threshold read-only over the store plus the staged
+   rows.
+3. Copy the staged CDSE observations, ledger part and run manifest into the
+   store unchanged and compare checksums.
+4. Run `compact-ledger`, `score --start 2022-01-01 --end <today>` and
+   `build-catalogue`.
+5. Commit the `spearman_min` update in the same window, before the next
+   scheduled run at 10:17 UTC. If st-dd0d's sample is still open, its rule
+   lists that commit, which the rule allows.
+
+Open for Jarrod before the decision run, and not part of the rules unless he
+approves them in a dated LEARNINGS.md amendment committed before that run:
+
+1. Minimum-sample floors, for example at least 30 matched rows from at least 10
+   matched acquisitions, below which the overlap would be inconclusive rather
+   than pass or fail.
+2. Counting clear pixels with the observation mask
+   `clear_mask(scl, *CLEAR_BANDS)`, which adds red, instead of the DEA WO
+   check's mask, so the O1 and O2 counts share one clear set with
+   `valid_fraction` and `ndvi_median`.
 
 ## Rejected alternatives
 
@@ -135,8 +154,10 @@ Merge steps, after st-b6bf's decision files are committed:
   an SCL window 3.9 s. Downloading the five band files of a scene (412 MB)
   took about 31 s at about 14 MB/s, after which a local window reads in 0.1 to
   0.2 s.
-- The Sentinel Hub Process API. It is not the product files, so it cannot feed
-  `process_scene` or the checksum check in Decision (c).
+- The Sentinel Hub Process API. No probe was run against it. It returns
+  processed rasters per request, not the product files that Decision (c)
+  downloads, verifies against `file:checksum` and reads through
+  `process_scene`.
 - The Sentinel Hub OAuth client. Downloads return HTTP 401, DAT-ZIP-609 'Token
   audience not allowed'. The eodata S3 key pair works.
 - A multi-source generalisation of `config`, `discover` and `parse_item`. See
@@ -145,7 +166,8 @@ Merge steps, after st-b6bf's decision files are committed:
 
 ## Evidence
 
-The metadata counts and probe timings under Context were measured on
+The metadata counts under Context and the probe timings under Rejected
+alternatives were measured on
 2026-11-16 and 2026-11-17 by uncommitted scratch probes. One CDSE product
 (`S2A_MSIL2A_20221127T021341_N0510_R060_T50JML_20240803T071855`) was read as
 1024-pixel windows for the timing figures.
@@ -162,18 +184,16 @@ The overlap result will be recorded here after the decision run.
   differences alone. The reported `valid_fraction` differences show whether it
   did.
 - The overlap compares two baselines of one acquisition, not identical values.
-- The overlap window (2022-12 to 2023-02) is Australian summer. The gap it
-  licenses (2022-01 to 2022-11) is mostly the winter wet season, when the
-  wetlands change most and cloud and SCL class 6 behaviour differ. Passing O1
-  to O3 on summer acquisitions may not transfer to the gap months. The
-  gap-row DEA checks are the only coverage of that risk, and the overlap
-  report gives O1 to O3 by month.
+- The overlap window covers December to February and the gap covers January
+  to November. The overlap test says nothing direct about March to November,
+  and the gap-row checks against DEA Waterbodies and DEA NBART are the only
+  check of those months.
 - Rows from 2022-01 to 2022-11 shift every later change baseline, the H1 to H4
   results and the Spearman series, so the merge records new results in a new
   section.
 - The merge date depends on st-b6bf's sample close.
 - Transfer is about 110 GB for 185 gap scenes and 80 overlap scenes, about 2.5
-  hours sequentially. CDSE S3 quotas are unchecked.
+  hours sequentially. CDSE S3 quotas are to be checked before the full run.
 - Access depends on an eodata key pair in 1Password valid to 2027-11-01. It is
   never printed or stored.
 - Gap rows are verified only against DEA Waterbodies and DEA NBART, with

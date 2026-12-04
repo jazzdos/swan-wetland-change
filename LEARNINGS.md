@@ -1058,7 +1058,7 @@ Definitions.
 - Matched acquisition: an Earth Search c1 item and a CDSE item from 2022-12-01 to 2023-02-28 with equal sensing time (to the second), relative orbit and tile, both succeeded in their staging runs.
 - Matched row: a matched acquisition and one polygon (Ramsar and DEA Waterbodies layers) with an observation row from both sources, `valid_fraction` above 0.8 on both, and at least 100 pixels clear in both sources and inside the polygon (`verify.min_clear_pixels`).
 - Counts per row, with c1 as the first source:
-  - Clear is `clear_mask(scl, *CLEAR_BANDS)` (`src/wetland_change/mask.py`, bands green, red, nir and swir16) and inside the polygon. This is the mask `stats.summarise` uses, so the O1 and O2 pixel counts, `valid_fraction` and `ndvi_median` share one clear set per source. It is not the `verify/wo.py` mask, which omits red.
+  - Clear is `clear_mask(scl, green, nir, swir16)` (`src/wetland_change/mask.py`) and inside the polygon, the mask the DEA WO check uses in `src/wetland_change/verify/wo.py`. The observation summaries in `src/wetland_change/stats.py` use `CLEAR_BANDS`, which adds red; ADR 0018 lists using that mask instead as an open question that is not in force.
   - A setting calls a pixel wet as `water_pixels` (`src/wetland_change/stats.py`) does, with the polygon's configured water setting.
   - a is the count of pixels c1 calls wet and CDSE calls dry, b is the reverse, and n is the mutually clear count.
   - agreement = 1 - (a + b) / n and gap_pp = 100 * (a - b) / n.
@@ -1071,19 +1071,18 @@ Rules.
 - O2: the share of matched rows with |gap_pp| at most 5.0 is at least 0.95.
 - O3: the median over matched rows of |ndvi_median(c1) - ndvi_median(CDSE)|, from the two observation rows, is at most 0.02.
 
-Degenerate cases.
+Edge cases (clarifications of the rules above; no new decision rule).
 
-- Added by st-3c22, not in the approved design (needs Jarrod's approval with ADR 0018): the minimum-sample floors (30 matched rows, 10 matched acquisitions, 30 finite O3 rows) and the stop on an n = 0 matched row.
-- Minimum sample: the overlap needs at least 30 matched rows from at least 10 matched acquisitions and sum(n) above 0. Below that, or if either count is zero, the overlap is inconclusive, which is not a pass. ADR 0018 stays Proposed and nothing merges.
-- A matched row with n = 0 cannot occur, because matching needs at least 100 mutually clear pixels. If one appears, the comparison script stops with an error instead of dropping it.
-- O3 uses only matched rows where both `ndvi_median` values are finite (not NaN or null). Dropped rows are counted and reported. If fewer than 30 rows remain, O3 is inconclusive and the overlap is inconclusive. O3 is not evaluated on an empty set.
-- With an even number of rows the O3 median is the mean of the two middle values (`Fraction`, exact).
+- A matched row has n of at least 100, so n = 0 cannot occur. If one appears, the comparison script stops with an error instead of dropping it.
+- O3 uses the matched rows where both `ndvi_median` values are finite (not NaN or null). Rows dropped for a non-finite value are counted and reported.
+- With an even number of rows the O3 median is the mean of the two middle values, in `Fraction`.
+- If there are no matched rows, or no finite O3 rows, a rule that cannot be computed does not hold, and the overlap fails.
 
 Decision. If O1 to O3 all hold, the overlap passes and ADR 0018 may go to Jarrod for acceptance. If any fails, nothing merges and ADR 0018 records the rejection. Acceptance needs Jarrod's approval after the overlap result.
 
 Reported, not decision inputs:
 
-- O1 to O3 per layer, per tile and per calendar month (the overlap is summer only, so this shows nothing about winter);
+- O1 to O3 per layer and per tile;
 - SCL class 6 agreement;
 - `valid_fraction` differences;
 - rows and acquisitions on one side only.
