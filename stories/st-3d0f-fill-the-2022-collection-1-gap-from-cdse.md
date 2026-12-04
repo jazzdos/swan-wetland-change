@@ -3,7 +3,7 @@ id: st-3d0f
 title: Fill the 2022 Collection 1 gap from CDSE baseline 05.10
 type: epic
 priority: P1
-depends_on: [st-3c22, st-4048, st-587f, st-59c8, st-717c, st-7219, st-7714, st-782f, st-8a07, st-a33f, st-c062, st-c911, st-ef8c, st-f80f]
+depends_on: [st-3c22, st-4048, st-587f, st-59c8, st-717c, st-7219, st-7714, st-782f, st-8a07, st-a33f, st-c062, st-c911, st-ef8c, st-f80f, st-6936]
 touches: []
 exclusive: false
 created: 2026-11-17
