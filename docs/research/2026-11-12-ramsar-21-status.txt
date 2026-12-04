@@ -1,0 +1,22 @@
+ramsar-21 sample status (LEARNINGS.md st-b6bf pre-registration)
+today (UTC): 2026-12-04
+
+== Reproduction gate: seen rows at MNDWI above -0.10 ==
+gate S2B_T50HLJ_20260912T022111_L2A 2026-09-12 reproduced: n_mutually_clear 5885 (recorded 5885), gap_pp +2.1240 (recorded +2.1240)
+gate S2C_T50HLJ_20260917T022244_L2A 2026-09-17 reproduced: n_mutually_clear 5827 (recorded 5827), gap_pp +1.6818 (recorded +1.6818)
+gate S2B_T50HLJ_20261002T021907_L2A 2026-10-02 reproduced: n_mutually_clear 5859 (recorded 5859), gap_pp +2.2700 (recorded +2.2700)
+gate S2B_T50HLJ_20261012T021555_L2A 2026-10-12 reproduced: n_mutually_clear 5871 (recorded 5871), gap_pp +2.4527 (recorded +2.4527)
+gate S2C_T50HLJ_20261027T022351_L2A 2026-10-27 reproduced: n_mutually_clear 5756 (recorded 5756), gap_pp +2.4322 (recorded +2.4322)
+gate S2A_T50HLJ_20261029T021516_L2A 2026-10-29 reproduced: n_mutually_clear 5868 (recorded 5868), gap_pp +2.0791 (recorded +2.0791)
+gate S2B_T50HLJ_20261111T022009_L2A 2026-11-11 reproduced: n_mutually_clear 3299 (recorded 3299), gap_pp +14.4286 (recorded +14.4286)
+gate: pass
+
+== Confirmatory items acquired 2026-11-12 to 2026-12-31 ==
+item S2C_T50HLJ_20261116T022210_L2A 2026-11-16 row
+item S2C_T50HLJ_20261126T022335_L2A 2026-11-26 row
+item S2B_T50HLJ_20261201T022251_L2A 2026-12-01 row
+rows: 3 on 3 dates (need at least 6 on at least 3 dates)
+closed: no
+closing date: none
+earliest decision run: none
+decision run allowed today: no
