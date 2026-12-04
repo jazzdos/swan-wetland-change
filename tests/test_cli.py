@@ -89,6 +89,7 @@ def test_help_lists_commands() -> None:
         "add-dea-attribution",
         "add-copernicus-notice",
         "add-dbca-attribution",
+        "backfill-cdse",
     ):
         assert command in click.unstyle(result.output)
 
@@ -140,6 +141,7 @@ def test_backfill_help_lists_range_and_output_root() -> None:
         "add-dea-attribution",
         "add-copernicus-notice",
         "add-dbca-attribution",
+        "backfill-cdse",
     ],
 )
 def test_output_root_listed_on_every_command(command: str) -> None:

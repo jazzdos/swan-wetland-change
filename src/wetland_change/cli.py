@@ -1,6 +1,6 @@
-"""Command line: discover, run, backfill, score, requeue, verify, freshness,
-build-catalogue, compact-ledger, add-observation-footers, add-dea-attribution,
-add-copernicus-notice, add-dbca-attribution.
+"""Command line: discover, run, backfill, backfill-cdse, score, requeue, verify,
+freshness, build-catalogue, compact-ledger, add-observation-footers,
+add-dea-attribution, add-copernicus-notice, add-dbca-attribution.
 """
 
 from __future__ import annotations
@@ -47,6 +47,21 @@ from wetland_change.pipeline import (
 )
 from wetland_change.raster.read import RasterioReader
 from wetland_change.runtime import capture_environment
+from wetland_change.sources.cdse.backfill import (
+    OutputRootError,
+    backfill_cdse_once,
+    local_output_root,
+)
+from wetland_change.sources.cdse.download import (
+    CdseCredentialsError,
+    credentials_from_env,
+    make_client,
+)
+from wetland_change.sources.cdse.scope import clip_window
+from wetland_change.sources.cdse.settings import (
+    DEFAULT_BACKFILL_CONFIG,
+    load_cdse_settings,
+)
 from wetland_change.stac import PlaceholderBaseUrlError, build_and_write
 from wetland_change.store import OutputStore
 from wetland_change.verify.wo import dea_reader, find_wo_href
@@ -218,6 +233,110 @@ def backfill(
         raise typer.BadParameter(str(exc)) from exc
     typer.echo(manifest.to_json())
     if manifest.failed:
+        raise typer.Exit(code=2)
+
+
+@app.command("backfill-cdse")
+def backfill_cdse(
+    start: Annotated[
+        datetime,
+        typer.Option(
+            "--start",
+            formats=["%Y-%m-%d"],
+            help="First acquisition date, UTC, inclusive",
+        ),
+    ],
+    end: Annotated[
+        datetime,
+        typer.Option(
+            "--end", formats=["%Y-%m-%d"], help="Last acquisition date, UTC, inclusive"
+        ),
+    ],
+    output_root: Annotated[
+        str,
+        typer.Option(
+            "--output-root",
+            help=(
+                "Local staging directory. A URL (s3:// or any other scheme) is "
+                "refused: staged rows reach the output store only through the "
+                "merge steps of ADR 0018"
+            ),
+        ),
+    ],
+    config: ConfigOption = Path("config/pipeline.toml"),
+    cdse_config: Annotated[
+        Path, typer.Option("--cdse-config", help="CDSE backfill TOML")
+    ] = DEFAULT_BACKFILL_CONFIG,
+    keep_downloads: Annotated[
+        bool,
+        typer.Option(
+            "--keep-downloads",
+            help=(
+                "Keep each product's downloaded files in the cache after "
+                "processing; by default they are deleted"
+            ),
+        ),
+    ] = False,
+    now: Annotated[datetime | None, typer.Option(help=NOW_HELP)] = None,
+) -> None:
+    """Backfill CDSE baseline 05.10 products (ADR 0018) into a local staging root.
+
+    The S3 keys come from CDSE_S3_ACCESS_KEY and CDSE_S3_SECRET_KEY. Exit code 2
+    means a scene failed. Exit code 3 means eodata refused access (HTTP 401 or
+    403) and the run stopped early.
+    """
+    if end < start:
+        raise typer.BadParameter("--end is before --start")
+    first = start.replace(tzinfo=UTC)
+    last = end.replace(tzinfo=UTC) + timedelta(days=1) - timedelta(microseconds=1)
+    try:
+        root = local_output_root(output_root)
+    except OutputRootError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    try:
+        credentials = credentials_from_env()
+    except CdseCredentialsError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=1) from exc
+    try:
+        settings = load_cdse_settings(cdse_config)
+    except (OSError, ValueError) as exc:
+        raise typer.BadParameter(f"--cdse-config {cdse_config}: {exc}") from exc
+    try:
+        clip_window(settings, (first, last))
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    cfg, polygons = _load(config)
+    when = (now or datetime.now(UTC)).astimezone(UTC)
+    try:
+        result = backfill_cdse_once(
+            cfg,
+            settings,
+            start=first,
+            end=last,
+            output_root=root,
+            cdse_client=open_client(settings.stac_endpoint),
+            c1_client=(
+                open_client(cfg.stac.endpoint) if settings.exclude_c1_held else None
+            ),
+            s3_client=make_client(
+                settings.s3_endpoint, settings.s3_region, credentials
+            ),
+            polygons=polygons,
+            now=when,
+            config_path=config,
+            cdse_config_path=cdse_config,
+            keep_downloads=keep_downloads,
+        )
+    except pa.ArrowException:
+        raise
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(result.manifest.to_json())
+    if result.stopped_by is not None:
+        typer.echo(f"run stopped: {result.stopped_by}", err=True)
+        raise typer.Exit(code=3)
+    if result.manifest.failed:
         raise typer.Exit(code=2)
 
 
