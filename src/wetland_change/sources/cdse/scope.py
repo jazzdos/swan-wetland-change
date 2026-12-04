@@ -20,8 +20,10 @@ Items that survive are grouped by acquisition key (sensing second, relative
 orbit, tile). Each group keeps the item with the greatest processing time,
 the last `_YYYYMMDDTHHMMSS` of the id, with ties broken by the greater id.
 The others are refused as superseded duplicates. Deduplication runs last on
-purpose: it matches the ADR 0018 counts, 187 items on 186 acquisitions after
-the cloud filter (docs/decisions/0018-cdse-baseline-0510-for-the-2022-gap.md).
+purpose: the rule is one item per acquisition after the cloud filter, so every
+other refusal settles first which items compete for an acquisition. The ADR
+0018 Context section holds the measured counts
+(docs/decisions/0018-cdse-baseline-0510-for-the-2022-gap.md).
 
 The key differs by source because the two catalogues describe the product
 differently. CDSE gives the product sensing start in `properties.datetime`,
