@@ -9,7 +9,7 @@ touches: [docs/research/**, docs/decisions/**]
 exclusive: false
 gates: [test]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-04
 ---
 ## Description
 
@@ -39,3 +39,7 @@ Measured scope (epic): about 185 acquisitions, about 76 GB downloaded and delete
 - CDSE eodata S3 keys: 1Password vault `luminosity`, item `swan-wetland`; field `credential` is the access key, field `password` the secret. Load them as `CDSE_S3_ACCESS_KEY=$(op item get swan-wetland --vault luminosity --fields label=credential --reveal)` and `CDSE_S3_SECRET_KEY=$(op item get swan-wetland --vault luminosity --fields label=password --reveal)` with `AWS_PROFILE` and the `AWS_*` key variables unset. Never print, log, commit or store them.
 - Run Python that reads downloaded files with `-I`. Docs use flat prose and no em dashes. Every dataset first used gets a `data/SOURCES.md` row in the same commit (AGENTS.md).
 - Gates, one per line: `uv run ruff check src tests scripts`, `uv run ruff format --check src tests scripts`, `uv run mypy src scripts`, `uv run pytest -q`.
+
+## Implementation Notes
+
+- 2026-12-04T09:32:51.473Z: 2026-12-04 orchestrator (st-6936 re-measure, STAC metadata only, AOI as discover computes it): the gap fill is 214 acquisitions, not about 185 (50HLJ 25, 50HLK 33, 50HMJ 55, 50HMK 32, 50JLL 34, 50JML 35; 29 are relative-orbit-17 passes on 50HMJ and 50HMK). At about 412 MB and 31 s per scene that is about 88 GB downloaded and deleted per product, about 1.8 hours sequentially. ADR 0018 Context and Limits carry the corrected figures.
