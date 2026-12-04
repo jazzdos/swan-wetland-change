@@ -4,7 +4,7 @@ title: Run the CDSE overlap test and record the result
 type: spike
 epic: st-3d0f
 priority: P1
-depends_on: [st-7714, st-7219]
+depends_on: [st-7714, st-7219, st-21fe]
 touches: [docs/research/**, docs/decisions/**, LEARNINGS.md]
 exclusive: false
 gates: [test]
@@ -55,3 +55,4 @@ Add a `data/SOURCES.md` row for the committed overlap CSV (derived from Earth Se
 
 - 2026-12-04T09:32:51.791Z: 2026-12-04 orchestrator (st-6936 re-measure): the overlap window 2022-12-01 to 2023-02-28 admits 96 CDSE items (R060 81, R017 15, all N0510) and 95 c1 items (R060 80, R017 15, all 05.09); all 95 c1 acquisitions have a CDSE twin and CDSE has one extra on 50JML R060. The kept CDSE downloads are about 40 GB (96 x 412 MB), not about 35 GB, so the disk part of the parked question needs about 40 GB free on the cache volume plus room for both staging roots.
 - 2026-12-04T13:05:48.009Z: 2026-12-04 Jarrod answered parts (2) and (3) of the park question; part (1) is still open (he asked for the orchestrator recommendation and its rationale first). (2) Disk: use the external drive connected to lux (this machine, hostname lux), mounted at /Volumes/External: exFAT over USB, 336 GiB free on 2026-12-04, while the internal data volume had 35 GiB free against about 40 GB of kept downloads. Plan for the run: create /Volumes/External/swan-wetland-change/cdse-cache and, in the worktree the run starts from, make scratch/cdse-cache a symlink to it (exFAT holds no symlinks, so the link lives on the internal disk). cache_dir in config/cdse-overlap.toml stays scratch/cdse-cache, so no config or pre-registered file changes; the overlap script reads the same cache through its --cdse-cache default. The three staging roots stay at the committed local paths (observations, ledger and manifests only, small). Check /Volumes/External is mounted and writable before the run. (3) Push: Jarrod asked to push on 2026-12-04; local main is pushed to GitHub in the same session, before any overlap run.
+- 2026-12-04T13:08:20.962Z: 2026-12-04 Jarrod answered part (1) with "approve recommended". The orchestrator recommendation: approve item 1 of ADR 0018 "Open for Jarrod before the decision run" with the example values (at least 30 matched rows from at least 10 matched acquisitions, else inconclusive) and decline item 2 (O1 and O2 keep clear_mask(scl, green, nir, swir16)). st-21fe writes the dated LEARNINGS.md amendment, the floor in docs/research/2026-12-04-cdse-overlap.py and the ADR 0018 record; this story now depends on st-21fe and runs under the amended rules. All three parts of the park question are answered: (2) cache on /Volumes/External via a scratch/cdse-cache symlink (note above), (3) main pushed to GitHub on 2026-12-04 at 13:06 UTC (origin/main 9733a82). Unparked.
