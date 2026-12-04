@@ -91,7 +91,7 @@ unchanged `process_scene`. The ledger `collection` is recorded as
 (d) Amendment of ADR 0001. The CDSE backfill departs from two clauses of
 ADR 0001, the collection clause (only `sentinel-2-c1-l2a`) and "Scale and
 offset come from `raster:bands`"
-(`docs/decisions/0001-sentinel-2-collection-1-only.md` lines 18-19), for the
+(`docs/decisions/0001-sentinel-2-collection-1-only.md` lines 16-20), for the
 CDSE backfill only. It applies to 2022-01 to 2022-11 acquisitions that c1
 lacks. Nothing from it enters the output store before this ADR is accepted.
 
