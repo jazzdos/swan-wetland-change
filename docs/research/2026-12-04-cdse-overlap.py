@@ -3,8 +3,9 @@ r"""Apply the pre-registered CDSE overlap rules O1 to O3 to two staging roots.
 Applies O1 to O3 to an Earth Search c1 staging root and a CDSE staging root.
 
 Authority: LEARNINGS.md, section "Pre-registered rules (CDSE overlap, 2026-12-04)",
-and ADR 0018 (docs/decisions/0018-cdse-baseline-0510-for-the-2022-gap.md). That
-section is the authority where this text differs.
+with its "Amendment (2026-12-04): minimum-sample floor", and ADR 0018
+(docs/decisions/0018-cdse-baseline-0510-for-the-2022-gap.md). That section is the
+authority where this text differs.
 
 Definitions, in brief:
 
@@ -32,9 +33,14 @@ Definitions, in brief:
 - O1 holds at pooled agreement of at least 0.98. O2 holds when the share of
   matched rows with |gap_pp| of at most 5.0 is at least 0.95. O3 holds when the
   median absolute ndvi_median difference is at most 0.02.
-- A rule that cannot be computed does not hold. There is no inconclusive outcome
-  and no minimum sample size. The decision is "pass" if O1, O2 and O3 all hold and
-  "fail" otherwise.
+- The minimum-sample floor of the amendment is checked first. It counts the
+  matched rows and the distinct matched acquisitions they come from. With fewer
+  than 30 matched rows or fewer than 10 such acquisitions the decision is
+  "inconclusive", and O1 to O3 are computed and reported for context only. A run
+  with no matched rows is below the floor, so it is inconclusive; the amendment
+  supersedes the earlier no-matched-rows failure for that case.
+- At or above the floor, a rule that cannot be computed does not hold, and the
+  decision is "pass" if O1, O2 and O3 all hold and "fail" otherwise.
 
 The inputs were made with:
 
@@ -63,11 +69,12 @@ config/cdse-overlap.toml) are optional.
 The script reads only local roots and refuses a URL root. The c1 pixels are read
 anonymously from the Earth Search COGs over https, and the CDSE pixels from the
 local cache. Items with no candidate row are never opened. It writes a CSV with
-one row per matched row and a JSON with the rules, the decision and the reported
-breakdowns (per layer, per tile, SCL class 6 agreement, valid_fraction
-differences, and rows and acquisitions on one side only). The exit code is 0 when both
-files are written, whatever the decision. It is non-zero on any error, and then
-nothing is written.
+one row per matched row and a JSON with the minimum-sample floor counts, the rules,
+the decision and the reported breakdowns (per layer, per tile, SCL class 6
+agreement, valid_fraction differences, and rows and acquisitions on one side
+only). It prints one summary line with the decision, the floor counts and O1 to O3.
+The exit code is 0 when both files are written, whatever the decision. It is
+non-zero on any error, and then nothing is written.
 
 Operation CRS is EPSG:32750 and each source's observed grid and item EPSG is recorded
 in the JSON crs block; any other EPSG stops the run. Agreement and shares are fractions,
@@ -125,6 +132,12 @@ SCRIPT_RELPATH: Final = "docs/research/2026-12-04-cdse-overlap.py"
 PRE_REGISTRATION: Final = (
     "LEARNINGS.md, Pre-registered rules (CDSE overlap, 2026-12-04)"
 )
+AMENDMENT: Final = (
+    "LEARNINGS.md, Pre-registered rules (CDSE overlap, 2026-12-04), "
+    "Amendment (2026-12-04): minimum-sample floor"
+)
+MIN_MATCHED_ROWS: Final = 30
+MIN_MATCHED_ACQUISITIONS: Final = 10
 WINDOW_START: Final = datetime(2022, 12, 1, tzinfo=UTC)
 WINDOW_END: Final = datetime(2023, 2, 28, 23, 59, 59, tzinfo=UTC)
 # The stored value is the float n_clear / n_pixels, so a stored 0.8 compares equal
@@ -195,15 +208,43 @@ class RuleResult:
 
 
 @dataclass(frozen=True)
-class Evaluation:
-    """The three rule results and the decision they give."""
+class SampleFloor:
+    """The amendment's minimum-sample floor, checked before O1 to O3.
 
+    rows counts the matched rows and acquisitions the distinct matched
+    acquisitions those rows come from.
+    """
+
+    rows: int
+    acquisitions: int
+
+    @property
+    def met(self) -> bool:
+        return (
+            self.rows >= MIN_MATCHED_ROWS
+            and self.acquisitions >= MIN_MATCHED_ACQUISITIONS
+        )
+
+
+def sample_floor(rows: Sequence[MatchedRow]) -> SampleFloor:
+    """Count the matched rows and the distinct acquisitions they come from."""
+    return SampleFloor(rows=len(rows), acquisitions=len({row.key for row in rows}))
+
+
+@dataclass(frozen=True)
+class Evaluation:
+    """The sample floor, the three rule results and the decision they give."""
+
+    floor: SampleFloor
     o1: RuleResult
     o2: RuleResult
     o3: RuleResult
 
     @property
     def decision(self) -> str:
+        """Return "inconclusive" below the floor, else "pass" or "fail" on O1 to O3."""
+        if not self.floor.met:
+            return "inconclusive"
         return "pass" if self.o1.holds and self.o2.holds and self.o3.holds else "fail"
 
 
@@ -321,10 +362,15 @@ def rule_o3(rows: Sequence[MatchedRow]) -> RuleResult:
 
 
 def evaluate(rows: Sequence[MatchedRow]) -> Evaluation:
-    """Apply O1 to O3. A row with n = 0 raises ValueError before any rule runs."""
+    """Apply the sample floor, then O1 to O3.
+
+    The floor is checked first. O1 to O3 are always computed, but below the floor
+    they are reported for context only. A row with n = 0 raises ValueError before
+    any rule runs.
+    """
     for row in rows:
         row_agreement(row.counts.a, row.counts.b, row.counts.n)
-    return Evaluation(rule_o1(rows), rule_o2(rows), rule_o3(rows))
+    return Evaluation(sample_floor(rows), rule_o1(rows), rule_o2(rows), rule_o3(rows))
 
 
 class GridMismatchError(ValueError):
@@ -912,6 +958,19 @@ def rule_json(result: RuleResult) -> dict[str, Any]:
     }
 
 
+def floor_json(floor: SampleFloor) -> dict[str, Any]:
+    """Return the sample floor as JSON data."""
+    return {
+        "amendment": AMENDMENT,
+        "matched_rows": floor.rows,
+        "acquisitions_with_matched_rows": floor.acquisitions,
+        "min_matched_rows": MIN_MATCHED_ROWS,
+        "min_acquisitions": MIN_MATCHED_ACQUISITIONS,
+        "met": floor.met,
+        "o1_to_o3": "decision inputs" if floor.met else "reported for context only",
+    }
+
+
 def _rules_json(evaluation: Evaluation) -> dict[str, Any]:
     return {
         "O1": rule_json(evaluation.o1),
@@ -993,7 +1052,7 @@ def _one_sided_items(
 
 
 def report(overlap: Overlap, *, inputs: dict[str, str]) -> dict[str, Any]:
-    """Return the JSON report: rules, decision, counts and the reported breakdowns."""
+    """Return the JSON report: floor, rules, decision, counts and breakdowns."""
     evaluation = overlap.evaluation
     return {
         "pre_registration": PRE_REGISTRATION,
@@ -1015,6 +1074,7 @@ def report(overlap: Overlap, *, inputs: dict[str, str]) -> dict[str, Any]:
             "counts": "10 m pixels",
         },
         "counts": overlap.counts,
+        "sample_floor": floor_json(evaluation.floor),
         "rules": _rules_json(evaluation),
         "decision": evaluation.decision,
         "reported": {
@@ -1100,7 +1160,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--out-json",
         type=Path,
         required=True,
-        help="JSON with the rules, the decision and the reported breakdowns",
+        help="JSON with the floor counts, the rules, the decision and the breakdowns",
     )
     parser.add_argument(
         "--config",
@@ -1146,18 +1206,27 @@ def main(argv: Sequence[str] | None = None) -> int:
         "cdse_config": str(args.cdse_config.resolve()),
     }
     write_outputs(result, out_csv=args.out_csv, out_json=args.out_json, inputs=inputs)
-    rules = result.evaluation
-    print(
-        f"decision {result.evaluation.decision}: "
-        f"O1 {_show(rules.o1)}, O2 {_show(rules.o2)}, O3 {_show(rules.o3)}, "
-        f"{len(result.rows)} matched rows"
-    )
+    print(summary_line(result.evaluation))
     return 0
 
 
 def _show(rule: RuleResult) -> str:
     value = "n/a" if rule.value is None else f"{float(rule.value):.4f}"
     return f"{value} ({'holds' if rule.holds else 'fails'})"
+
+
+def summary_line(evaluation: Evaluation) -> str:
+    """Return the one-line summary: decision, floor counts and O1 to O3."""
+    floor = evaluation.floor
+    line = (
+        f"decision {evaluation.decision}: "
+        f"floor {'met' if floor.met else 'not met'}, "
+        f"{floor.rows} matched rows from {floor.acquisitions} acquisitions "
+        f"(floor {MIN_MATCHED_ROWS} from {MIN_MATCHED_ACQUISITIONS}); "
+        f"O1 {_show(evaluation.o1)}, O2 {_show(evaluation.o2)}, "
+        f"O3 {_show(evaluation.o3)}"
+    )
+    return line if floor.met else f"{line}, for context only"
 
 
 if __name__ == "__main__":

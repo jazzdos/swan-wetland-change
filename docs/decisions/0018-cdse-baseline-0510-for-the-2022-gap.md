@@ -139,6 +139,12 @@ The rules are in LEARNINGS.md under 'Pre-registered rules (CDSE overlap,
   fraction (within 10 pp and 3 days) and NDVI against DEA NBART, on the staged
   2022-01 to 2022-11 rows, calling the existing verify functions unchanged.
   `dea_wo_agreement` stays null, as for every backfill row (ADR 0009).
+- Minimum-sample floor, checked before O1 to O3 (LEARNINGS.md amendment of
+  2026-12-04): with fewer than 30 matched rows, or fewer than 10 distinct
+  matched acquisitions among them, the overlap is inconclusive. Nothing
+  merges, this ADR records the counts and the inconclusive result and stays
+  Proposed, O1 to O3 are reported for context only, and whether to rerun is
+  Jarrod's decision. At or above the floor the next item applies unchanged.
 - If O1 to O3 all hold, the overlap passes and this ADR may go to Jarrod for
   acceptance. If any fails, nothing merges and this ADR records the rejection.
   A rule that cannot be computed does not hold, so it fails.
@@ -171,6 +177,14 @@ approves them in a dated LEARNINGS.md amendment committed before that run:
    `clear_mask(scl, *CLEAR_BANDS)`, which adds red, instead of the DEA WO
    check's mask, so the O1 and O2 counts share one clear set with
    `valid_fraction` and `ndvi_median`.
+
+Answered 2026-12-04: Jarrod replied "approve recommended" to the
+orchestrator's recommendation on both items. Item 1 is adopted with the
+example values, at least 30 matched rows from at least 10 matched
+acquisitions, by the dated LEARNINGS.md amendment 'Amendment (2026-12-04):
+minimum-sample floor' at the end of the overlap pre-registration section,
+committed before the decision run. Item 2 is declined: O1 and O2 keep counting
+clear pixels with `clear_mask(scl, green, nir, swir16)`, as committed.
 
 ## Rejected alternatives
 

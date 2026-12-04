@@ -15,7 +15,7 @@ import math
 import shutil
 import subprocess
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from fractions import Fraction
 from pathlib import Path, PurePosixPath
 from types import ModuleType
@@ -87,6 +87,20 @@ def _row(
     )
 
 
+def _spread(n_rows: int, n_acquisitions: int, **row: Any) -> list[Any]:
+    """n_rows rows from _row(**row) on n_acquisitions distinct acquisitions."""
+    base = _row(**row)
+    return [
+        dataclasses.replace(
+            base,
+            key=base.key._replace(
+                sensed=base.key.sensed + timedelta(days=i % n_acquisitions)
+            ),
+        )
+        for i in range(n_rows)
+    ]
+
+
 def test_exactly_one_script_and_help_exits_zero(tmp_path: Path) -> None:
     scripts = sorted((REPO / "docs" / "research").glob("*-cdse-overlap.py"))
     assert scripts == [SCRIPT]
@@ -149,6 +163,8 @@ def test_docstring_gives_the_run_command() -> None:
     for option in (*REQUIRED, "--config", "--cdse-config"):
         assert option in doc
     assert "Pre-registered rules (CDSE overlap, 2026-12-04)" in doc
+    assert "Amendment (2026-12-04): minimum-sample floor" in doc
+    assert "no minimum sample size" not in doc
     assert chr(0x2014) not in text
 
 
@@ -159,6 +175,8 @@ def test_thresholds_are_exact_decimals() -> None:
     assert overlap.O3_NDVI_DIFF_MAX == Fraction(1, 50)
     assert overlap.MIN_CLEAR_PIXELS == 100
     assert overlap.VALID_FRACTION_MIN == 0.8
+    assert overlap.MIN_MATCHED_ROWS == 30
+    assert overlap.MIN_MATCHED_ACQUISITIONS == 10
 
 
 def test_agreement_and_gap_are_fractions() -> None:
@@ -282,10 +300,10 @@ def test_rules_that_cannot_be_computed_fail() -> None:
     for rule in (empty.o1, empty.o2, empty.o3):
         assert rule.value is None
         assert not rule.holds
-    assert empty.decision == "fail"
+    assert empty.floor == overlap.SampleFloor(0, 0)
+    assert empty.decision == "inconclusive"
     nan = math.nan
-    rows = [_row(0, 0, 1000, ndvi=(nan, nan)) for _ in range(20)]
-    result = overlap.evaluate(rows)
+    result = overlap.evaluate(_spread(30, 10, ndvi=(nan, nan)))
     assert result.o1.holds
     assert result.o2.holds
     assert result.o3.value is None
@@ -293,16 +311,63 @@ def test_rules_that_cannot_be_computed_fail() -> None:
     assert result.decision == "fail"
 
 
+def test_sample_floor_counts_distinct_acquisitions() -> None:
+    assert overlap.sample_floor(_spread(30, 10)) == overlap.SampleFloor(
+        rows=30, acquisitions=10
+    )
+    same_key = [_row(polygon_id="ramsar-1"), _row(polygon_id="ramsar-2")]
+    assert overlap.sample_floor(same_key) == overlap.SampleFloor(rows=2, acquisitions=1)
+    assert overlap.sample_floor([]) == overlap.SampleFloor(0, 0)
+
+
+@pytest.mark.parametrize(
+    ("rows", "acquisitions", "met"),
+    [(30, 10, True), (29, 10, False), (30, 9, False), (29, 9, False), (95, 95, True)],
+)
+def test_sample_floor_boundaries(rows: int, acquisitions: int, met: bool) -> None:
+    assert overlap.SampleFloor(rows, acquisitions).met is met
+
+
+def test_rules_decide_at_exactly_30_rows_from_10_acquisitions() -> None:
+    passing = overlap.evaluate(_spread(30, 10))
+    assert passing.floor.met
+    assert passing.decision == "pass"
+    failing = overlap.evaluate(_spread(30, 10, a=1, b=2, n=100))
+    assert failing.floor.met
+    assert not failing.o1.holds
+    assert failing.o2.holds
+    assert failing.o3.holds
+    assert failing.decision == "fail"
+
+
+@pytest.mark.parametrize(("n_rows", "n_acquisitions"), [(29, 10), (30, 9), (29, 9)])
+@pytest.mark.parametrize(
+    ("row_kwargs", "o1_holds"),
+    [({}, True), ({"a": 1, "b": 2, "n": 100}, False)],
+    ids=["all-hold", "o1-fails"],
+)
+def test_below_the_floor_is_inconclusive(
+    n_rows: int, n_acquisitions: int, row_kwargs: dict[str, int], o1_holds: bool
+) -> None:
+    result = overlap.evaluate(_spread(n_rows, n_acquisitions, **row_kwargs))
+    assert result.decision == "inconclusive"
+    assert (result.floor.rows, result.floor.acquisitions) == (n_rows, n_acquisitions)
+    assert result.o1.value is not None
+    assert result.o2.value is not None
+    assert result.o3.value is not None
+    assert result.o1.holds is o1_holds
+
+
 def test_all_rules_holding_passes() -> None:
-    assert overlap.evaluate([_row(0, 0, 1000)] * 20).decision == "pass"
+    assert overlap.evaluate(_spread(30, 10)).decision == "pass"
 
 
 @pytest.mark.parametrize(
     ("rows", "failing"),
     [
-        ([_row(1, 2, 100)] * 20, {"o1"}),
-        ([_row(6, 0, 100)] * 2 + [_row(0, 0, 1000)] * 18, {"o2"}),
-        ([_row(0, 0, 1000, ndvi=(0.5, 0.53))] * 20, {"o3"}),
+        (_spread(30, 10, a=1, b=2, n=100), {"o1"}),
+        (_spread(2, 2, a=6, b=0, n=100) + _spread(28, 10, n=1000), {"o2"}),
+        (_spread(30, 10, n=1000, ndvi=(0.5, 0.53)), {"o3"}),
     ],
     ids=["o1", "o2", "o3"],
 )
@@ -310,6 +375,7 @@ def test_a_single_failure_fails_the_decision(
     rows: list[Any], failing: set[str]
 ) -> None:
     result = overlap.evaluate(rows)
+    assert result.floor.met
     holds = {"o1": result.o1.holds, "o2": result.o2.holds, "o3": result.o3.holds}
     assert {name for name, ok in holds.items() if not ok} == failing
     assert result.decision == "fail"
@@ -319,12 +385,34 @@ def _rule(name: str, holds: bool) -> Any:
     return overlap.RuleResult(name, Fraction(1), Fraction(1), holds, {})
 
 
+@pytest.mark.parametrize(
+    "floor", [overlap.SampleFloor(30, 10), overlap.SampleFloor(29, 10)]
+)
 @pytest.mark.parametrize("holds", list(itertools.product([True, False], repeat=3)))
-def test_decision_is_pass_only_when_all_three_hold(holds: tuple[bool, ...]) -> None:
+def test_decision_follows_the_floor_then_the_three_rules(
+    floor: Any, holds: tuple[bool, ...]
+) -> None:
     evaluation = overlap.Evaluation(
-        _rule("O1", holds[0]), _rule("O2", holds[1]), _rule("O3", holds[2])
+        floor, _rule("O1", holds[0]), _rule("O2", holds[1]), _rule("O3", holds[2])
     )
-    assert evaluation.decision == ("pass" if all(holds) else "fail")
+    if not floor.met:
+        expected = "inconclusive"
+    else:
+        expected = "pass" if all(holds) else "fail"
+    assert evaluation.decision == expected
+
+
+def test_summary_line() -> None:
+    assert overlap.summary_line(overlap.evaluate(_spread(30, 10))) == (
+        "decision pass: floor met, 30 matched rows from 10 acquisitions "
+        "(floor 30 from 10); O1 1.0000 (holds), O2 1.0000 (holds), O3 0.0000 (holds)"
+    )
+    below = overlap.summary_line(overlap.evaluate(_spread(29, 10)))
+    assert below.startswith(
+        "decision inconclusive: floor not met, 29 matched rows from 10 acquisitions "
+        "(floor 30 from 10); "
+    )
+    assert below.endswith(", for context only")
 
 
 # --- pixel counts -----------------------------------------------------------
@@ -959,9 +1047,43 @@ def test_end_to_end_on_tiny_staging_roots(tmp_path: Path) -> None:
     assert report["rules"]["O1"]["holds"] is False
     assert report["rules"]["O2"]["holds"] is True
     assert report["rules"]["O3"]["holds"] is True
-    assert report["decision"] == "fail"
+    assert report["decision"] == "inconclusive"
+    assert report["sample_floor"] == {
+        "amendment": overlap.AMENDMENT,
+        "matched_rows": 2,
+        "acquisitions_with_matched_rows": 1,
+        "min_matched_rows": 30,
+        "min_acquisitions": 10,
+        "met": False,
+        "o1_to_o3": "reported for context only",
+    }
     assert report["counts"]["matched_acquisitions"] == 1
     assert report["counts"]["matched_rows"] == 2
+
+
+@pytest.mark.parametrize(
+    ("rows_spec", "expected"),
+    [
+        ((30, 10, {}), "pass"),
+        ((30, 10, {"a": 1, "b": 2, "n": 100}), "fail"),
+        ((29, 10, {}), "inconclusive"),
+        ((30, 9, {}), "inconclusive"),
+    ],
+    ids=["pass", "fail", "too-few-rows", "too-few-acquisitions"],
+)
+def test_report_follows_the_floor(
+    tmp_path: Path, rows_spec: tuple[int, int, dict[str, int]], expected: str
+) -> None:
+    n_rows, n_acquisitions, row_kwargs = rows_spec
+    rows = _spread(n_rows, n_acquisitions, **row_kwargs)
+    result = _run(tmp_path)
+    replaced = dataclasses.replace(result, rows=rows, evaluation=overlap.evaluate(rows))
+    rep = overlap.report(replaced, inputs={})
+    assert rep["decision"] == expected
+    assert rep["sample_floor"]["matched_rows"] == n_rows
+    assert rep["sample_floor"]["acquisitions_with_matched_rows"] == n_acquisitions
+    assert rep["sample_floor"]["met"] is (expected != "inconclusive")
+    json.dumps(rep, allow_nan=False)
 
 
 def test_one_sided_acquisitions_appear_only_in_the_reported_breakdown(
@@ -1139,9 +1261,14 @@ def test_main_writes_both_outputs(
     assert code == 0
     assert out_csv.is_file()
     report = json.loads(out_json.read_text(encoding="utf-8"))
-    assert report["decision"] == "fail"
+    assert report["decision"] == "inconclusive"
     assert report["inputs"]["c1_root"] == str(c1_root.resolve())
-    assert "fail" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert (
+        "decision inconclusive: floor not met, 2 matched rows from 1 acquisitions "
+        "(floor 30 from 10); "
+    ) in out
+    assert "for context only" in out
 
 
 def _reject_constant(value: str) -> Any:
@@ -1158,7 +1285,8 @@ def test_json_is_strict_and_holds_the_reported_breakdowns(tmp_path: Path) -> Non
             assert key in rule
     assert report["rules"]["O1"]["comparison"] == "at least"
     assert report["rules"]["O3"]["comparison"] == "at most"
-    assert report["decision"] in {"pass", "fail"}
+    assert report["decision"] == "inconclusive"
+    assert report["sample_floor"]["met"] is False
     assert report["crs"] == {
         "source": {"c1": ["EPSG:32750"], "cdse": ["EPSG:32750"]},
         "operation": "EPSG:32750",
