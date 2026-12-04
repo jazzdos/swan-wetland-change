@@ -1088,3 +1088,17 @@ Reported, not decision inputs:
 - rows and acquisitions on one side only.
 
 Process. The comparison script and its tests are committed before the decision run.
+
+### Amendment (2026-12-04): minimum-sample floor
+
+Added on 2026-12-04, before the overlap decision run, as added lines only; the text above is unchanged. It answers the two items that ADR 0018 lists under "Open for Jarrod before the decision run".
+
+No overlap data has been measured. On 2026-12-04 the three staging roots (`/Users/jarrodbaker/Documents/swan-wetland-change-data/staging/overlap-c1`, `/Users/jarrodbaker/Documents/swan-wetland-change-data/staging/overlap-cdse` and `/Users/jarrodbaker/Documents/swan-wetland-change-data/staging/cdse-2022`) did not exist and st-59c8 had not run, so no matched row had been counted and no c1 against CDSE value had been computed.
+
+Floor (item 1, adopted). Count the matched rows, as defined above, and the distinct matched acquisitions those rows come from. The floor is checked before O1 to O3. With fewer than 30 matched rows, or fewer than 10 such acquisitions, the overlap is inconclusive rather than pass or fail: nothing merges, ADR 0018 records the two counts and the inconclusive result and stays Proposed, O1 to O3 are reported for context only, and whether to rerun is Jarrod's decision. This includes a run with no matched rows, which the edge case above counted as a failure; below the floor that edge case no longer applies. With at least 30 matched rows from at least 10 such acquisitions, the definitions, rules, edge cases and Decision paragraph above apply unchanged, including "a rule that cannot be computed does not hold" (for example, no finite O3 rows fails the overlap).
+
+Clear mask (item 2, declined). O1 and O2 keep counting clear pixels with `clear_mask(scl, green, nir, swir16)`, as defined above. The observation mask `clear_mask(scl, *CLEAR_BANDS)`, which adds red, is not used.
+
+Who set each term. The example values, at least 30 matched rows from at least 10 matched acquisitions, were written in ADR 0018 by st-3c22. The orchestrator recommended adopting them and declining item 2. Its rationale for the floor: the rules above fail only when a rule cannot be computed (no matched rows), so a run that breaks part way, for example `backfill-cdse` stopping with exit 3 on an eodata 401 or 403, could pass O1 to O3 on a handful of rows and send ADR 0018 to Jarrod for acceptance, while a working run, with the 95 matched acquisitions the STAC counts in ADR 0018 give and a row per covered polygon on each, would not fall below the floor. Its rationale for declining item 2: the committed mask is the one verify already uses for the water check, red goes invalid almost only where the other bands do, so O1 and O2 would barely move, and the change would add code to a pre-registered comparison just before the run; the reported `valid_fraction` differences already cover the mask-change risk in ADR 0018's Limits. Jarrod replied "approve recommended" on 2026-12-04.
+
+The comparison script `docs/research/2026-12-04-cdse-overlap.py` applies the floor and writes the two counts and the decision, "inconclusive" below the floor, to its JSON report and its summary line.
