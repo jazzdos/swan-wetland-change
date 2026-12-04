@@ -23,6 +23,14 @@ its CC BY 4.0 licence link (T1) and `copernicus_notice` (T2) for the UTC years
 of its items. Each item carries the DBCA-010 attribution text and the notice
 text for its own acquisition year, so items.parquet gains `dbca_attribution`
 and `copernicus_notice` string columns.
+
+An item built from a CDSE product (ledger collection `sentinel-2-l2a`, ADR
+0018) also carries `processing:version` and an item-level `providers` list that
+credits ESA as producer, processor and licensor and the Copernicus Data Space
+Ecosystem as host, never Element 84. Collection 1 items carry neither property,
+so their JSON is unchanged. The collection appends one sentence to its
+description and the Copernicus Data Space Ecosystem host to its providers only
+when at least one ledger entry is a CDSE row.
 """
 
 from __future__ import annotations
@@ -63,6 +71,7 @@ from wetland_change.sentinel_notice import (
     notice_text,
     utc_years,
 )
+from wetland_change.sources.cdse.settings import CDSE_COLLECTION
 from wetland_change.store import CONTENT_TYPES, OutputStore
 from wetland_change.verify.checks import report_path
 
@@ -94,28 +103,69 @@ KEPT_PROPERTIES = (
     "s2:processing_baseline",
     "proj:epsg",
 )
-PROVIDERS = (
-    (
-        "Element 84 (Earth Search)",
-        [pystac.ProviderRole.PROCESSOR, pystac.ProviderRole.HOST],
-        "https://www.element84.com/earth-search/",
-    ),
-    (
-        "European Space Agency (ESA)",
-        [pystac.ProviderRole.PRODUCER, pystac.ProviderRole.LICENSOR],
-        "https://www.esa.int/",
-    ),
-    (
-        "Department of Biodiversity, Conservation and Attractions (DBCA)",
-        [pystac.ProviderRole.LICENSOR],
-        "https://www.dbca.wa.gov.au/",
-    ),
-    (
-        "Geoscience Australia (DEA)",
-        [pystac.ProviderRole.LICENSOR],
-        "https://www.dea.ga.gov.au/",
-    ),
+_ELEMENT_84 = (
+    "Element 84 (Earth Search)",
+    [pystac.ProviderRole.PROCESSOR, pystac.ProviderRole.HOST],
+    "https://www.element84.com/earth-search/",
 )
+_ESA = (
+    "European Space Agency (ESA)",
+    [pystac.ProviderRole.PRODUCER, pystac.ProviderRole.LICENSOR],
+    "https://www.esa.int/",
+)
+_DBCA = (
+    "Department of Biodiversity, Conservation and Attractions (DBCA)",
+    [pystac.ProviderRole.LICENSOR],
+    "https://www.dbca.wa.gov.au/",
+)
+_DEA = (
+    "Geoscience Australia (DEA)",
+    [pystac.ProviderRole.LICENSOR],
+    "https://www.dea.ga.gov.au/",
+)
+PROVIDERS = (_ELEMENT_84, _ESA, _DBCA, _DEA)
+_CDSE_ESA_DESCRIPTION = (
+    "Sentinel-2 Level-2A reprocessing at the baseline recorded in processing:version"
+)
+_CDSE_ESA = (
+    _ESA[0],
+    [
+        pystac.ProviderRole.PRODUCER,
+        pystac.ProviderRole.PROCESSOR,
+        pystac.ProviderRole.LICENSOR,
+    ],
+    _ESA[2],
+)
+_CDSE_HOST = (
+    "Copernicus Data Space Ecosystem",
+    [pystac.ProviderRole.HOST],
+    "https://dataspace.copernicus.eu/",
+)
+CDSE_ITEM_PROVIDERS = (_CDSE_ESA, _CDSE_HOST, _DBCA, _DEA)
+CDSE_DESCRIPTION_SUFFIX = (
+    " Observations from 2022-01 to 2022-11 that Collection 1 lacks come from "
+    "Copernicus Data Space Ecosystem Sentinel-2 L2A products at processing "
+    "baseline 05.10 (ADR 0018)."
+)
+
+
+def _cdse_item_properties(props: dict[str, Any]) -> dict[str, Any]:
+    """Producer credit and processing baseline for an item built from CDSE."""
+    providers: list[dict[str, Any]] = []
+    for credit in CDSE_ITEM_PROVIDERS:
+        name, roles, url = credit
+        provider: dict[str, Any] = {
+            "name": name,
+            "roles": [str(role) for role in roles],
+            "url": url,
+        }
+        if credit is _CDSE_ESA:
+            provider["description"] = _CDSE_ESA_DESCRIPTION
+        providers.append(provider)
+    extra: dict[str, Any] = {"providers": providers}
+    if "processing:version" in props:
+        extra["processing:version"] = props["processing:version"]
+    return extra
 
 
 def processed_entries(ledger: pa.Table) -> list[dict[str, Any]]:
@@ -149,6 +199,11 @@ def _item(
             **{k: props[k] for k in KEPT_PROPERTIES if k in props},
             COPERNICUS_NOTICE_KEY: notice_text(utc_years([when])),
             DBCA_ATTRIBUTION_KEY: DBCA_ATTRIBUTION_TEXT,
+            **(
+                _cdse_item_properties(props)
+                if entry["collection"] == CDSE_COLLECTION
+                else {}
+            ),
         },
     )
     for link in source.get("links", []):
@@ -232,7 +287,9 @@ def build_catalogue(
     notice text for its year.
     """
     base_url = base_url.rstrip("/")
-    items = [_item(entry, base_url, available) for entry in processed_entries(ledger)]
+    entries = processed_entries(ledger)
+    items = [_item(entry, base_url, available) for entry in entries]
+    has_cdse = any(entry["collection"] == CDSE_COLLECTION for entry in entries)
     years = utc_years(item.datetime for item in items)
     collection = pystac.Collection(
         id=COLLECTION_ID,
@@ -240,12 +297,13 @@ def build_catalogue(
         description=(
             "Sentinel-2 Collection 1 NDWI and NDVI wetland observations for "
             "Swan Coastal Plain Ramsar sites, one GeoParquet file per source scene."
+            + (CDSE_DESCRIPTION_SUFFIX if has_cdse else "")
         ),
         extent=_extent(items),
         license=LICENSE,
         providers=[
             pystac.Provider(name=name, roles=roles, url=url)
-            for name, roles, url in PROVIDERS
+            for name, roles, url in (*PROVIDERS, *((_CDSE_HOST,) if has_cdse else ()))
         ],
         extra_fields={
             DEA_ATTRIBUTION_KEY: dea_attribution("collection"),
