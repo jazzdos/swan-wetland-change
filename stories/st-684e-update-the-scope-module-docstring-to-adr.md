@@ -25,6 +25,16 @@ The module docstring of src/wetland_change/sources/cdse/scope.py (lines 22 to 24
 
 ## Implementation Plan
 
+Verified in worktree /Users/jarrodbaker/Documents/swan-wetland-change/.worktrees/st-684e (HEAD 0e77d8a, clean). The only occurrence of the stale figures is src/wetland_change/sources/cdse/scope.py lines 22 to 24 (grep over src, tests, scripts finds nothing else). ADR 0018 Context on main already carries the corrected 2026-12-04 counts, so the story is implementable as written.
+
+1. Read /Users/jarrodbaker/.claude/plugins/cache/shousper-kit/kit/1.7.0/code-standards/scope.md and python/core.md (the code-standards hook requires this before editing Python).
+2. Edit src/wetland_change/sources/cdse/scope.py, module docstring only: replace the sentence "Deduplication runs last on purpose: it matches the ADR 0018 counts, 187 items on 186 acquisitions after the cloud filter (docs/decisions/0018-...md)." with a statement of the rule and no quoted counts, plus a pointer to the ADR Context section. Flat prose, no em dashes, lines of at most 79 characters. No code, test, config or other file changes.
+3. Verify (each must exit 0, one command per line): uv run ruff check src tests scripts; uv run ruff format --check src tests scripts; uv run mypy src scripts; uv run pytest -q.
+4. Verify scope: `git diff --stat` lists only src/wetland_change/sources/cdse/scope.py, the diff hunk lies inside the module docstring (lines 1 to 31), and `grep -n "187 items on 186" src/wetland_change/sources/cdse/scope.py` returns nothing.
+5. Do not commit; the orchestrator commits.
+
+Tests: no new test is warranted (docstring only, no behaviour change). The existing suite proves nothing regressed; the diff check proves docstring-only scope.
+
 ## Implementation Notes
 
 ## Questions
