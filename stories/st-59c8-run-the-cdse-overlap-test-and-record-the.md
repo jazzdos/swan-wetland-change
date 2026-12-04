@@ -9,7 +9,8 @@ touches: [docs/research/**, docs/decisions/**, LEARNINGS.md]
 exclusive: false
 gates: [test]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-04
+parked_complexity: routine
 ---
 ## Description
 
@@ -45,3 +46,7 @@ Add a `data/SOURCES.md` row for the committed overlap CSV (derived from Earth Se
 - CDSE eodata S3 keys: 1Password vault `luminosity`, item `swan-wetland`; field `credential` is the access key, field `password` the secret. Load them as `CDSE_S3_ACCESS_KEY=$(op item get swan-wetland --vault luminosity --fields label=credential --reveal)` and `CDSE_S3_SECRET_KEY=$(op item get swan-wetland --vault luminosity --fields label=password --reveal)` with `AWS_PROFILE` and the `AWS_*` key variables unset. Never print, log, commit or store them.
 - Run Python that reads downloaded files with `-I`. Docs use flat prose and no em dashes. Every dataset first used gets a `data/SOURCES.md` row in the same commit (AGENTS.md).
 - Gates, one per line: `uv run ruff check src tests scripts`, `uv run ruff format --check src tests scripts`, `uv run mypy src scripts`, `uv run pytest -q`.
+
+## Questions
+
+- 2026-12-04T09:03:20.443Z: Three things before the CDSE overlap decision run. (1) ADR 0018 lists two items 'Open for Jarrod before the decision run', adoptable only by a dated LEARNINGS.md amendment committed before that run: minimum-sample floors (e.g. at least 30 matched rows from at least 10 matched acquisitions, else inconclusive) and counting clear pixels with clear_mask(scl, *CLEAR_BANDS), which adds red, instead of the DEA WO check's mask. Running now forecloses both. Options: (a) decline both and run under the rules as committed; (b) approve one or both, in which case a new story writes the dated amendment and changes the comparison script before the run. (2) Disk: the data volume has 15 GiB free and the run keeps about 35 GB of CDSE downloads in scratch/cdse-cache on the same volume. Options: free about 25 GB, or name another volume for the cache and staging roots. (3) Optional: local main is 19 commits ahead of origin/main; push it so the pre-registration and the committed script carry a GitHub timestamp before the run? The rules only require them committed, which they are. To resume: answer, then story update st-59c8 --status todo.
