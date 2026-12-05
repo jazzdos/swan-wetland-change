@@ -8,7 +8,7 @@ depends_on: [st-4048]
 touches: [LEARNINGS.md]
 exclusive: false
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-05
 ---
 ## Description
 
@@ -41,3 +41,7 @@ Docs only. Read the store for nothing in this story.
 - CDSE eodata S3 keys: 1Password vault `luminosity`, item `swan-wetland`; field `credential` is the access key, field `password` the secret. Load them as `CDSE_S3_ACCESS_KEY=$(op item get swan-wetland --vault luminosity --fields label=credential --reveal)` and `CDSE_S3_SECRET_KEY=$(op item get swan-wetland --vault luminosity --fields label=password --reveal)` with `AWS_PROFILE` and the `AWS_*` key variables unset. Never print, log, commit or store them.
 - Run Python that reads downloaded files with `-I`. Docs use flat prose and no em dashes. Every dataset first used gets a `data/SOURCES.md` row in the same commit (AGENTS.md).
 - Gates, one per line: `uv run ruff check src tests scripts`, `uv run ruff format --check src tests scripts`, `uv run mypy src scripts`, `uv run pytest -q`.
+
+## Implementation Notes
+
+- 2026-12-05T17:29:48.071Z: 2026-12-05 orchestrator: (1) Start condition met: st-4048 merged (9f1df07). Gap-run report docs/research/2026-12-05-cdse-gap-run.md: one backfill-cdse run 20261205T085838Z, 214 admitted, 214 succeeded, 0 failed, 328 rejected; gap checks reported without a decision (waterbodies 61 compared, 47 within, 14 outside, 61468 skipped; NDVI 26972 compared, 14554 within, 12418 outside, 35923 skipped). Overlap report docs/research/2026-12-05-cdse-overlap.md: pass, 11700 matched rows from 95 acquisitions, O1 0.9915, O2 0.9714, O3 0.0023. ADR 0018 is still Proposed; st-587f merges the staged rows into the store only after Jarrod accepts it, and st-717c runs the re-test, so the merged history does not exist yet. (2) What has been seen, for the disclosure: the aggregate counts in those two reports and in ADR 0018 Evidence; the orchestrator also read the ndvi_vs_dea_nbart outcome counts in verification-20261111T175303Z.md (521 within, 158 outside, 1137 skipped) as context for the gap-run report; st-4048 build agents read the gap-check CSV headers and skip-reason columns and the staging check counted observation rows (62895) and files (214). Nobody has examined per-row wet_pct, ndvi_median or water series of the staged rows, and no H1 to H4 value and no per-lake rho has been computed on the merged history. (3) Docs only: this story edits LEARNINGS.md alone. Nobody runs docs/research/2026-11-02-backfill-analysis.py, docs/research/2026-11-06-spearman-calibration.py or any CLI command, and nobody reads the output store or the staging roots; reading those scripts' source to state the command is fine. Expected verdicts are reasoned from the definitions and the results already recorded in LEARNINGS.md, never from a new computation. (4) Heading date: 2026-12-05, the UTC date of writing. data/external is symlinked in the worktree.
