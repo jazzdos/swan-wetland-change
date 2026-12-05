@@ -212,14 +212,27 @@ by uncommitted scratch probes. One CDSE product
 (`S2A_MSIL2A_20221127T021341_N0510_R060_T50JML_20240803T071855`) was read as
 1024-pixel windows for the timing figures.
 
-No c1 against CDSE value has been computed, and no 05.09 against 05.10
-difference has been measured in this project.
+Until the decision run, no c1 against CDSE value had been computed and no
+05.09 against 05.10 difference had been measured in this project.
 
-The overlap result will be recorded here after the decision run.
+Overlap result, decision run of 2026-12-05. The report is
+`docs/research/2026-12-05-cdse-overlap.md`, with the figures in
+`docs/research/2026-12-05-cdse-overlap.csv` and
+`docs/research/2026-12-05-cdse-overlap.json`. The run used the script
+`docs/research/2026-12-04-cdse-overlap.py` at sha256
+`2bcbf24474dd4e62165b253e16d22e7041f86c80ba7a6f9b688a12eef3e3e450` and code
+commit `834f75b2e73f4266cdfc873a979723f48691fc82`. Floor: 11700 matched rows
+against 30 and 95 matched acquisitions against 10, so the floor is met. O1 is
+0.9915 against at least 0.98 and holds. O2 is 0.9714 against at least 0.95 and
+holds. O3 is 0.0023 against at most 0.02 and holds. The decision is pass. The
+status stays Proposed and acceptance is Jarrod's call. The ADR goes to Jarrod
+for acceptance and nothing merges before he accepts it.
 
 ## Limits
 
-- The thresholds O1 to O3 are unmeasured proposals.
+- The thresholds O1 to O3 are unmeasured proposals. Note 2026-12-05: the
+  decision run measured O1 to O3 against them (see Evidence); the thresholds
+  were not changed.
 - The overlap run keeps the 96 CDSE overlap downloads on local disk until the
   report is committed: about 40 GB (96 x 412 MB = 39,552 MB).
 - If 05.10 changed the SCL cloud mask materially, O1 can fail on clear-mask
