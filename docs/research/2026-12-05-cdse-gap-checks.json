@@ -1,0 +1,294 @@
+{
+  "crs": {
+    "operation": "EPSG:32750",
+    "source_epsg": [
+      "EPSG:32750"
+    ]
+  },
+  "downloads": {
+    "deleted": 214,
+    "downloaded": 214,
+    "enabled": true,
+    "keep_downloads": false,
+    "refused": false
+  },
+  "inputs": {
+    "cdse_cache": "/Users/jarrodbaker/Documents/swan-wetland-change/.worktrees/st-4048/scratch/cdse-cache",
+    "cdse_config": "/Users/jarrodbaker/Documents/swan-wetland-change/.worktrees/st-4048/config/cdse-backfill.toml",
+    "config": "/Users/jarrodbaker/Documents/swan-wetland-change/.worktrees/st-4048/config/pipeline.toml",
+    "staging_root": "/Users/jarrodbaker/Documents/swan-wetland-change-data/staging/cdse-2022"
+  },
+  "ndvi": {
+    "per_layer": {
+      "dea_waterbody": {
+        "compared": 25662,
+        "outside_tolerance": 11966,
+        "rows": 61529,
+        "skipped": 35867,
+        "skips_by_reason": {
+          "fewer than N compared pixels": 28188,
+          "find_nbart_item error: HTTPError": 90,
+          "no DEA ARD item for this acquisition": 582,
+          "stored ndvi_median is not finite": 7007
+        },
+        "within_tolerance": 13696
+      },
+      "ramsar": {
+        "compared": 1310,
+        "outside_tolerance": 452,
+        "rows": 1366,
+        "skipped": 56,
+        "skips_by_reason": {
+          "fewer than N compared pixels": 3,
+          "find_nbart_item error: HTTPError": 3,
+          "no DEA ARD item for this acquisition": 11,
+          "stored ndvi_median is not finite": 39
+        },
+        "within_tolerance": 858
+      }
+    },
+    "per_tile": {
+      "50HLJ": {
+        "compared": 7974,
+        "outside_tolerance": 3625,
+        "rows": 14775,
+        "skipped": 6801,
+        "skips_by_reason": {
+          "fewer than N compared pixels": 5757,
+          "stored ndvi_median is not finite": 1044
+        },
+        "within_tolerance": 4349
+      },
+      "50HLK": {
+        "compared": 10590,
+        "outside_tolerance": 4676,
+        "rows": 22506,
+        "skipped": 11916,
+        "skips_by_reason": {
+          "fewer than N compared pixels": 10246,
+          "stored ndvi_median is not finite": 1670
+        },
+        "within_tolerance": 5914
+      },
+      "50HMJ": {
+        "compared": 2419,
+        "outside_tolerance": 1105,
+        "rows": 7865,
+        "skipped": 5446,
+        "skips_by_reason": {
+          "fewer than N compared pixels": 1991,
+          "no DEA ARD item for this acquisition": 143,
+          "stored ndvi_median is not finite": 3312
+        },
+        "within_tolerance": 1314
+      },
+      "50HMK": {
+        "compared": 4090,
+        "outside_tolerance": 2196,
+        "rows": 12896,
+        "skipped": 8806,
+        "skips_by_reason": {
+          "fewer than N compared pixels": 7443,
+          "no DEA ARD item for this acquisition": 403,
+          "stored ndvi_median is not finite": 960
+        },
+        "within_tolerance": 1894
+      },
+      "50JLL": {
+        "compared": 835,
+        "outside_tolerance": 246,
+        "rows": 1598,
+        "skipped": 763,
+        "skips_by_reason": {
+          "fewer than N compared pixels": 675,
+          "no DEA ARD item for this acquisition": 47,
+          "stored ndvi_median is not finite": 41
+        },
+        "within_tolerance": 589
+      },
+      "50JML": {
+        "compared": 1064,
+        "outside_tolerance": 570,
+        "rows": 3255,
+        "skipped": 2191,
+        "skips_by_reason": {
+          "fewer than N compared pixels": 2079,
+          "find_nbart_item error: HTTPError": 93,
+          "stored ndvi_median is not finite": 19
+        },
+        "within_tolerance": 494
+      }
+    },
+    "total": {
+      "compared": 26972,
+      "outside_tolerance": 12418,
+      "rows": 62895,
+      "skipped": 35923,
+      "skips_by_reason": {
+        "fewer than N compared pixels": 28191,
+        "find_nbart_item error: HTTPError": 93,
+        "no DEA ARD item for this acquisition": 593,
+        "stored ndvi_median is not finite": 7046
+      },
+      "within_tolerance": 14554
+    }
+  },
+  "outputs": {
+    "json": "docs/research/2026-12-05-cdse-gap-checks.json",
+    "ndvi_csv": "docs/research/2026-12-05-cdse-gap-checks-ndvi.csv",
+    "waterbodies_csv": "docs/research/2026-12-05-cdse-gap-checks-waterbodies.csv"
+  },
+  "pre_registration": "none: reported checks only (ADR 0018)",
+  "script": "docs/research/2026-12-04-cdse-gap-checks.py",
+  "tolerances": {
+    "ndvi_median_tolerance": 0.05,
+    "waterbodies_max_day_gap": 3,
+    "waterbodies_tolerance_pp": 10.0
+  },
+  "units": {
+    "difference_pp": "percentage points",
+    "n_compared": "10 m pixels",
+    "ndvi": "unitless",
+    "wet_pct": "percent of polygon area"
+  },
+  "waterbodies": {
+    "per_lake": {
+      "": {
+        "compared": 0,
+        "outside_tolerance": 0,
+        "rows": 61381,
+        "skipped": 61381,
+        "skips_by_reason": {
+          "polygon is not a DEA Waterbodies lake in LAKES": 61381
+        },
+        "within_tolerance": 0
+      },
+      "Forrestdale Lake": {
+        "compared": 16,
+        "outside_tolerance": 2,
+        "rows": 65,
+        "skipped": 49,
+        "skips_by_reason": {
+          "no DEA Waterbodies observation within N days": 22,
+          "scene_coverage N below full coverage N": 22,
+          "valid_fraction N below minimum N": 5
+        },
+        "within_tolerance": 14
+      },
+      "Lake Clifton": {
+        "compared": 13,
+        "outside_tolerance": 8,
+        "rows": 25,
+        "skipped": 12,
+        "skips_by_reason": {
+          "no DEA Waterbodies observation within N days": 11,
+          "valid_fraction N below minimum N": 1
+        },
+        "within_tolerance": 5
+      },
+      "Lake Preston": {
+        "compared": 15,
+        "outside_tolerance": 1,
+        "rows": 25,
+        "skipped": 10,
+        "skips_by_reason": {
+          "no DEA Waterbodies observation within N days": 9,
+          "valid_fraction N below minimum N": 1
+        },
+        "within_tolerance": 14
+      },
+      "Thomsons Lake": {
+        "compared": 17,
+        "outside_tolerance": 3,
+        "rows": 33,
+        "skipped": 16,
+        "skips_by_reason": {
+          "no DEA Waterbodies observation within N days": 14,
+          "valid_fraction N below minimum N": 2
+        },
+        "within_tolerance": 14
+      }
+    },
+    "per_tile": {
+      "50HLJ": {
+        "compared": 28,
+        "outside_tolerance": 9,
+        "rows": 14400,
+        "skipped": 14372,
+        "skips_by_reason": {
+          "no DEA Waterbodies observation within N days": 20,
+          "polygon is not a DEA Waterbodies lake in LAKES": 14350,
+          "valid_fraction N below minimum N": 2
+        },
+        "within_tolerance": 19
+      },
+      "50HLK": {
+        "compared": 33,
+        "outside_tolerance": 5,
+        "rows": 21978,
+        "skipped": 21945,
+        "skips_by_reason": {
+          "no DEA Waterbodies observation within N days": 26,
+          "polygon is not a DEA Waterbodies lake in LAKES": 21912,
+          "valid_fraction N below minimum N": 7
+        },
+        "within_tolerance": 28
+      },
+      "50HMJ": {
+        "compared": 0,
+        "outside_tolerance": 0,
+        "rows": 7865,
+        "skipped": 7865,
+        "skips_by_reason": {
+          "polygon is not a DEA Waterbodies lake in LAKES": 7865
+        },
+        "within_tolerance": 0
+      },
+      "50HMK": {
+        "compared": 0,
+        "outside_tolerance": 0,
+        "rows": 12640,
+        "skipped": 12640,
+        "skips_by_reason": {
+          "no DEA Waterbodies observation within N days": 10,
+          "polygon is not a DEA Waterbodies lake in LAKES": 12608,
+          "scene_coverage N below full coverage N": 22
+        },
+        "within_tolerance": 0
+      },
+      "50JLL": {
+        "compared": 0,
+        "outside_tolerance": 0,
+        "rows": 1496,
+        "skipped": 1496,
+        "skips_by_reason": {
+          "polygon is not a DEA Waterbodies lake in LAKES": 1496
+        },
+        "within_tolerance": 0
+      },
+      "50JML": {
+        "compared": 0,
+        "outside_tolerance": 0,
+        "rows": 3150,
+        "skipped": 3150,
+        "skips_by_reason": {
+          "polygon is not a DEA Waterbodies lake in LAKES": 3150
+        },
+        "within_tolerance": 0
+      }
+    },
+    "total": {
+      "compared": 61,
+      "outside_tolerance": 14,
+      "rows": 61529,
+      "skipped": 61468,
+      "skips_by_reason": {
+        "no DEA Waterbodies observation within N days": 56,
+        "polygon is not a DEA Waterbodies lake in LAKES": 61381,
+        "scene_coverage N below full coverage N": 22,
+        "valid_fraction N below minimum N": 9
+      },
+      "within_tolerance": 47
+    }
+  }
+}

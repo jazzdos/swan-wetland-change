@@ -228,6 +228,22 @@ holds. O3 is 0.0023 against at most 0.02 and holds. The decision is pass. The
 status stays Proposed and acceptance is Jarrod's call. The ADR goes to Jarrod
 for acceptance and nothing merges before he accepts it.
 
+Gap run, 2026-12-05. The report is `docs/research/2026-12-05-cdse-gap-run.md`
+and the gap-check outputs are
+`docs/research/2026-12-05-cdse-gap-checks-waterbodies.csv`,
+`docs/research/2026-12-05-cdse-gap-checks-ndvi.csv` and
+`docs/research/2026-12-05-cdse-gap-checks.json`. One backfill run, run id
+`20261205T085838Z`, admitted 214 acquisitions, of which 214 succeeded and 0
+failed (succeeded plus failed equals admitted), and rejected 328. The run
+downloaded 79450128427 bytes and deleted each product after it was processed.
+The waterbodies check compared 61 rows, 47 within tolerance and 14 outside,
+and skipped 61468. Of the skipped rows, 61381 are skipped because the polygon
+is not one of the four lakes in the script's `LAKES` list. The NDVI check
+compared 26972 rows, 14554 within tolerance and 12418 outside, and skipped
+35923. The values are reported without a decision. The status stays Proposed.
+No quota error occurred: the backfill and gap-check logs contain no `429`,
+`SlowDown` or `quota` line.
+
 ## Limits
 
 - The thresholds O1 to O3 are unmeasured proposals. Note 2026-12-05: the
