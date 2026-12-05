@@ -9,7 +9,7 @@ touches: [docs/research/**, docs/decisions/**, LEARNINGS.md]
 exclusive: false
 gates: [test]
 created: 2026-11-17
-updated: 2026-12-04
+updated: 2026-12-05
 parked_complexity: routine
 ---
 ## Description
@@ -61,6 +61,7 @@ Add a `data/SOURCES.md` row for the committed overlap CSV (derived from Earth Se
 - 2026-12-04T13:42:00.544Z: 2026-12-04 pre-run record (orchestrator): code commit 834f75b (main, pushed to GitHub in e38d3d7 at 13:39 UTC); docs/research/2026-12-04-cdse-overlap.py sha256 2bcbf24474dd4e62165b253e16d22e7041f86c80ba7a6f9b688a12eef3e3e450 (the plan text gives a different leading digest by mistake; this value is shasum -a 256 of the committed file, equal to main). Both staging roots absent before the run; /Volumes/External 336 GiB free; scratch/cdse-cache links to /Volumes/External/swan-wetland-change/cdse-cache. Runs 1 (backfill, c1) and 2 (backfill-cdse --keep-downloads, keys exported inline in a subshell, never printed) started in parallel at about 13:45 UTC from the st-59c8 worktree, logs scratch/overlap-c1.log and scratch/overlap-cdse.log, times and exits in scratch/overlap-runs.txt.
 - 2026-12-04T16:06:31.711Z: 2026-12-05 orchestrator: CDSE run 1 (run id 20261204T134158Z, 13:41:52Z to 16:05:21Z) exited 2: discovered 96, processed 86, failed 10, rejected 48, stopped_by null. The 10 failures are the last 10 items in order (from S2B_MSIL2A_20230220T021349_N0510_R060_T50HMK_20240814T052117 on). Each failed because scratch/cdse-cache, a symlink to /Volumes/External/swan-wetland-change/cdse-cache, stopped resolving: the external USB drive is no longer attached to lux (diskutil list external shows only the Time Machine image). This is a local storage stop, not a content result. The 86 kept downloads are on that drive, and run 3 reads them through --cdse-cache, so the drive has to be reconnected before run 3. Plan once it is back: check each kept file against downloads-20261204T134158Z.json (exFAT, removed mid-write), rerun backfill-cdse once on the same root under the one-rerun rule for a stopped run, record both runs in the report, then run 3. The c1 run (bej864gy6) is unaffected and still running (46 observation files at 16:05Z).
 - 2026-12-04T18:24:13.102Z: 2026-12-05 orchestrator: c1 run (run id 20261204T134151Z, 13:41:49Z to 18:23:56Z) exited 0: discovered 95, processed 95, failed 0, skipped_filter 15, 0 ERROR lines in scratch/overlap-c1.log. At 18:24Z the external drive is still not attached, so verification of the kept CDSE downloads, the CDSE rerun and run 3 cannot start.
+- 2026-12-05T03:12:17.072Z: 2026-12-05 Jarrod replied "reconnected external drive continue". Read as option (a): the earlier reply said the drive loss would count as a stopped run under the one-rerun rule unless he objected before the rerun, and he did not. /Volumes/External is mounted again (exFAT, 305 GiB free) with 87 item folders (31 GB) in the cache. Next: check every kept file in downloads-20261204T134158Z.json for size and sha3-256 (record in scratch/cache-check-run1.txt), rerun backfill-cdse once on the same root, record both runs, then run 3.
 
 ## Implementation Plan
 
