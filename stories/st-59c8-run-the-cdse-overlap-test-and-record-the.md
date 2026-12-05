@@ -5,7 +5,7 @@ type: spike
 epic: st-3d0f
 priority: P1
 depends_on: [st-7714, st-7219, st-21fe]
-touches: [docs/research/**, docs/decisions/**, LEARNINGS.md]
+touches: [LEARNINGS.md, data/SOURCES.md, docs/decisions/0018-cdse-baseline-0510-for-the-2022-gap.md, docs/research/2026-12-05-cdse-cache-check.py, docs/research/2026-12-05-cdse-overlap.csv, docs/research/2026-12-05-cdse-overlap.json, docs/research/2026-12-05-cdse-overlap.md, stories/st-59c8-run-the-cdse-overlap-test-and-record-the.md]
 exclusive: false
 gates: [test]
 created: 2026-11-17
