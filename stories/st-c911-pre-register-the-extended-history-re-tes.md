@@ -5,7 +5,7 @@ type: chore
 epic: st-3d0f
 priority: P2
 depends_on: [st-4048]
-touches: [LEARNINGS.md]
+touches: [LEARNINGS.md, stories/st-c911-pre-register-the-extended-history-re-tes.md]
 exclusive: false
 created: 2026-11-17
 updated: 2026-12-05
@@ -45,6 +45,8 @@ Docs only. Read the store for nothing in this story.
 ## Implementation Notes
 
 - 2026-12-05T17:29:48.071Z: 2026-12-05 orchestrator: (1) Start condition met: st-4048 merged (9f1df07). Gap-run report docs/research/2026-12-05-cdse-gap-run.md: one backfill-cdse run 20261205T085838Z, 214 admitted, 214 succeeded, 0 failed, 328 rejected; gap checks reported without a decision (waterbodies 61 compared, 47 within, 14 outside, 61468 skipped; NDVI 26972 compared, 14554 within, 12418 outside, 35923 skipped). Overlap report docs/research/2026-12-05-cdse-overlap.md: pass, 11700 matched rows from 95 acquisitions, O1 0.9915, O2 0.9714, O3 0.0023. ADR 0018 is still Proposed; st-587f merges the staged rows into the store only after Jarrod accepts it, and st-717c runs the re-test, so the merged history does not exist yet. (2) What has been seen, for the disclosure: the aggregate counts in those two reports and in ADR 0018 Evidence; the orchestrator also read the ndvi_vs_dea_nbart outcome counts in verification-20261111T175303Z.md (521 within, 158 outside, 1137 skipped) as context for the gap-run report; st-4048 build agents read the gap-check CSV headers and skip-reason columns and the staging check counted observation rows (62895) and files (214). Nobody has examined per-row wet_pct, ndvi_median or water series of the staged rows, and no H1 to H4 value and no per-lake rho has been computed on the merged history. (3) Docs only: this story edits LEARNINGS.md alone. Nobody runs docs/research/2026-11-02-backfill-analysis.py, docs/research/2026-11-06-spearman-calibration.py or any CLI command, and nobody reads the output store or the staging roots; reading those scripts' source to state the command is fine. Expected verdicts are reasoned from the definitions and the results already recorded in LEARNINGS.md, never from a new computation. (4) Heading date: 2026-12-05, the UTC date of writing. data/external is symlinked in the worktree.
+- 2026-12-05T17:44:48.555Z: build-flow wf_c8b1f7f8-f21 blocked at batch 0: review found (1) the 'ADR 0007 ... not edited' sentence contradicts ADR 0007 Consequences, st-8a07 and tests/test_config.py::test_spearman_min_matches_adr_0007; (2) H2 reasoning omitted the recorded all-zero Forrestdale Feb-Apr series and the zero_mad path; the fixer changed H2's expected verdict to untestable. Orchestrator reviewing before commit.
+- 2026-12-05T17:46:31.638Z: Orchestrator accepted the review fixes: H2 expected verdict untestable (low confidence, not supported the alternative), verified against docs/research/2026-11-03-backfill-hypotheses.md (Feb 4, Mar 5, Apr 3 dates; 0.0 ha on 11 of 12, 0.21 ha on 2023-04-11; comparison median and MAD 0, n 10/17/11; 5 H1 dates zero_mad) and change.py ZERO_MAD; ADR 0007 sentence now matches ADR 0007 Consequences and st-8a07. Gates exit 0.
 
 ## Implementation Plan
 
