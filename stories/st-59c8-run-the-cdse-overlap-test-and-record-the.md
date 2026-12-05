@@ -67,44 +67,49 @@ Add a `data/SOURCES.md` row for the committed overlap CSV (derived from Earth Se
 
 # st-59c8 plan: run the CDSE overlap test, record the result
 
-Verified in /Users/jarrodbaker/Documents/swan-wetland-change/.worktrees/st-59c8 (HEAD 834f75b = main):
-- The script `docs/research/2026-12-04-cdse-overlap.py` exists (sha256 2bfa388beb4bdeed260b1e27ee3bb8ab56b20f013b35470da9f8814df7118c2b). It takes `--c1-root --cdse-root --cdse-cache --out-csv --out-json` (all required) plus optional `--config`/`--cdse-config`. Exit 0 whenever both files are written. Decision is pass, fail or inconclusive.
-- LEARNINGS.md ends with `## Pre-registered rules (CDSE overlap, 2026-12-04)` and `### Amendment (2026-12-04): minimum-sample floor`. Floor: fewer than 30 matched rows or fewer than 10 matched acquisitions gives inconclusive.
-- ADR 0018 `docs/decisions/0018-cdse-baseline-0510-for-the-2022-gap.md` has a Status line `Status: Proposed 2026-12-04. Amends 0001.` and an Evidence section ending "The overlap result will be recorded here after the decision run."
-- `config/cdse-overlap.toml` has `cache_dir = "scratch/cdse-cache"` (relative to cwd, so run from the worktree root). `scratch/` is gitignored and does not exist yet. `data/external` is already symlinked in the worktree.
-- `backfill` and `backfill-cdse` flags match the story (checked with --help). Manifests: `runs/<run id>.json` in each root, plus `cdse/downloads-<run id>.json` in the CDSE root (per-file `verified` booleans and a `stopped_by` field). Ledger parts are under `ledger/year=<Y>/`.
-- `data/SOURCES.md` already has rows for derived research outputs (for example the 2026-11-06 ramsar-12-confirm CSV and the issue-2 repro JSONs), so the table convention calls for a row for the overlap CSV. Add one in the same commit.
+Date: today is 2026-12-05 UTC. The run started 2026-12-04, but the comparison (run 3) and every output are produced on 2026-12-05, so the committed files are `docs/research/2026-12-05-cdse-overlap.{md,csv,json}` and the LEARNINGS heading is `## Results (CDSE overlap, 2026-12-05)`. The script keeps its name `2026-12-04-cdse-overlap.py`. If run 3 happens after 2026-12-05 23:59 UTC, use the date `date -u +%F` prints at run 3 everywhere; build tasks take the date from the filename of `docs/research/*-cdse-overlap.json`.
 
-## A. Orchestrator-only run steps (build agents never run these)
+## Verified state (worktree /Users/jarrodbaker/Documents/swan-wetland-change/.worktrees/st-59c8, HEAD 834f75b = main, clean apart from the board file)
 
-All from the worktree root. Pre-run checks:
-1. `test -d /Volumes/External && touch /Volumes/External/.w && rm /Volumes/External/.w`; `df -h /Volumes/External` shows at least 60 GiB free; internal volume has room for the staging roots (small).
-2. `mkdir -p /Volumes/External/swan-wetland-change/cdse-cache && mkdir -p scratch && ln -s /Volumes/External/swan-wetland-change/cdse-cache scratch/cdse-cache` (skip if the link exists). Confirm `ls -ld scratch/cdse-cache` is a symlink.
-3. `mkdir -p /Users/jarrodbaker/Documents/swan-wetland-change-data/staging` and confirm `overlap-c1` and `overlap-cdse` do not exist yet (a rerun after a network stop gets a fresh run id on the same root and is recorded in the report).
-4. `git status --short` clean apart from the board file; `git rev-parse HEAD` recorded as the code commit; `sha256sum docs/research/2026-12-04-cdse-overlap.py` equals 2bfa388b...e450; `data/external` resolves.
+- Script `docs/research/2026-12-04-cdse-overlap.py`: sha256 is `2bcbf24474dd4e62165b253e16d22e7041f86c80ba7a6f9b688a12eef3e3e450` (re-measured with shasum -a 256 now; the 2bfa388b... digest in the earlier plan text was wrong). Args: `--c1-root --cdse-root --cdse-cache --out-csv --out-json` (all required), optional `--config`, `--cdse-config`. Exit 0 whenever both files are written; decision is pass, fail or inconclusive (floor 30 rows and 10 acquisitions). Prints one summary line.
+- LEARNINGS.md ends with the amendment section `### Amendment (2026-12-04): minimum-sample floor`; append the Results section after it.
+- ADR `docs/decisions/0018-cdse-baseline-0510-for-the-2022-gap.md`: line 2 is `Status: Proposed 2026-12-04. Amends 0001.`; `## Evidence` (line 205) ends with "No c1 against CDSE value has been computed, and no 05.09 against 05.10 difference has been measured in this project."
+- `data/SOURCES.md` has derived research output rows (for example the 2026-11-06 ramsar-12-confirm CSV, with its sha256 in the sha256 column). Convention calls for a row for the overlap CSV. `tests/test_sources.py` only checks hosts in src and fixture checksums, so the row is for the record, not a test dependency.
+- Data directory state at 2026-12-05 03:12 UTC: `data/external` is symlinked; `scratch/cdse-cache` is a symlink to `/Volumes/External/swan-wetland-change/cdse-cache`; the drive is mounted again (exFAT) with 87 item folders (31 GB) in the cache. Staging root `overlap-c1` holds `runs/20261204T134151Z.json` (95 of 95 processed, exit 0). Staging root `overlap-cdse` holds `runs/20261204T134158Z.json` (discovered 96, processed 86, failed 10, rejected 48, stopped_by null in the downloads manifest) and `cdse/downloads-20261204T134158Z.json` (87 items, 522 files, all `verified` true). The 10 failures are the last 10 items, failed because the drive vanished (a storage stop, not a content result). Jarrod's "reconnected external drive continue" is read as option (a): the drive loss counts as a stopped run, so one rerun is allowed and both runs are recorded.
+- `scratch/cache-check-run1.txt` exists but is empty; the check has not run yet. I wrote and tested `scratch/check_cache.py` (gitignored, reads the manifest paths relative to cwd, checks size and sha3-256 via the repo's `parse_multihash`, prints MISSING or BAD lines and `files N bad M`, exit 1 on any problem). It passed on item 1 (6 files).
+- Rerun semantics (read from `src/wetland_change/sources/cdse/backfill.py` and `download.py`): a rerun on the same root gets a new run id, skips items the ledger already holds (`skipped_seen`), so `discovered` should be 10; `download_item` re-verifies each cached file by size and checksum and downloads only what is missing or bad; it writes a new `cdse/downloads-<new run id>.json` and `runs/<new run id>.json`; the comparison reads the latest ledger entry per item, so the 10 become succeeded.
 
-Run 1 (background, c1, no keys needed):
-`uv run wetland-change backfill --start 2022-12-01 --end 2023-02-28 --output-root /Users/jarrodbaker/Documents/swan-wetland-change-data/staging/overlap-c1 > scratch/overlap-c1.log 2>&1`
-(scratch/ is gitignored; the manifest JSON goes to stdout, so the log holds it.)
+## A. Orchestrator-only run steps (build agents never run these, never load keys, never touch the staging roots or the cache)
 
-Run 2 (background, after run 1 or in parallel; keys inline, never printed or logged):
-`env -u AWS_PROFILE -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN CDSE_S3_ACCESS_KEY="$(op item get swan-wetland --vault luminosity --fields label=credential --reveal)" CDSE_S3_SECRET_KEY="$(op item get swan-wetland --vault luminosity --fields label=password --reveal)" uv run wetland-change backfill-cdse --start 2022-12-01 --end 2023-02-28 --cdse-config config/cdse-overlap.toml --keep-downloads --output-root /Users/jarrodbaker/Documents/swan-wetland-change-data/staging/overlap-cdse > scratch/overlap-cdse.log 2>&1`
-Exit 0 expected; exit 2 means a scene failed, exit 3 means eodata 401/403. Do not retry on a content failure; one rerun is allowed only for a network stop, and both runs are then recorded in the report.
+All from the worktree root `/Users/jarrodbaker/Documents/swan-wetland-change/.worktrees/st-59c8`.
 
-Post-run checks: each root has `runs/*.json`; the CDSE root's `cdse/downloads-*.json` has `stopped_by` null and every `items[].files[].verified` true (check with `uv run python -I -c ...` reading the file). Item counts expected near c1 95, CDSE 96.
+A1. Pre-checks.
+- `test -d /Volumes/External/swan-wetland-change/cdse-cache && ls -ld scratch/cdse-cache data/external` (both symlinks resolve) and `touch /Volumes/External/.w && rm /Volumes/External/.w` (writable); `df -h /Volumes/External` (305 GiB free expected).
+- `git rev-parse HEAD` must be 834f75b2e73f4266cdfc873a979723f48691fc82; `shasum -a 256 docs/research/2026-12-04-cdse-overlap.py` must equal the digest above; `git status --short` shows only the board file.
 
-Run 3 (comparison, once):
-`uv run python -I docs/research/2026-12-04-cdse-overlap.py --c1-root /Users/jarrodbaker/Documents/swan-wetland-change-data/staging/overlap-c1 --cdse-root /Users/jarrodbaker/Documents/swan-wetland-change-data/staging/overlap-cdse --cdse-cache scratch/cdse-cache --out-csv docs/research/2026-12-04-cdse-overlap.csv --out-json docs/research/2026-12-04-cdse-overlap.json | tee scratch/overlap-summary.txt`
-(If the date has rolled past 2026-12-04 UTC, use the actual run date everywhere below in place of 2026-12-04; the script file name stays.) Record the commands, run ids, exit codes and the summary line for the report.
+A2. Verify the kept downloads (sequential, foreground or background; about 31 GB of hashing):
+`uv run python -I scratch/check_cache.py /Users/jarrodbaker/Documents/swan-wetland-change-data/staging/overlap-cdse/cdse/downloads-20261204T134158Z.json > scratch/cache-check-run1.txt 2>&1; echo exit $?`
+Expected last line `files 522 bad 0`, exit 0. If any MISSING or BAD line appears, STOP and ask Jarrod (damaged files are option (c) of the drive question, not something to patch silently). If the drive disappears again, stop and ask.
 
-## B. Build tasks (after A, batch 1, all independent files)
+A3. Rerun backfill-cdse once on the same root (background, keys inline, never printed or logged):
+`env -u AWS_PROFILE -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN CDSE_S3_ACCESS_KEY="$(op item get swan-wetland --vault luminosity --fields label=credential --reveal)" CDSE_S3_SECRET_KEY="$(op item get swan-wetland --vault luminosity --fields label=password --reveal)" uv run wetland-change backfill-cdse --start 2022-12-01 --end 2023-02-28 --cdse-config config/cdse-overlap.toml --keep-downloads --output-root /Users/jarrodbaker/Documents/swan-wetland-change-data/staging/overlap-cdse > scratch/overlap-cdse-rerun.log 2>&1`
+Append start time, end time and exit code to `scratch/overlap-runs.txt` as `run2b ...`. Flags are the same as run 2 (checked against `backfill-cdse --help`: --start --end --output-root --config --cdse-config --keep-downloads --now). Expected exit 0 and a new run manifest with discovered 10, processed 10, failed 0. Exit 2 (a content failure) or 3 (eodata 401/403) is a result or a stop to report; there is no second rerun, so ask Jarrod.
 
-1. Report `docs/research/2026-12-04-cdse-overlap.md`: commands, code commit and script sha256, item counts per source and tile (from the two run manifests and ledgers), matched acquisitions and rows (and rows excluded by valid_fraction and min_clear_pixels), floor counts, O1 to O3 values against 0.98, 0.95 and 0.02, the decision, the reported-only breakdowns (per layer, per tile, SCL class 6 agreement, valid_fraction differences, one-sided rows and acquisitions), source and operation CRS EPSG:32750, units. All numbers read from the committed JSON, none recomputed by hand. Flat prose, no em dashes.
-2. LEARNINGS.md: append only a `## Results (CDSE overlap, 2026-12-04)` section stating each rule's value, the floor counts and the decision. ADR 0018: append the numbers, report path and script sha256 to Evidence; Status line unchanged; on fail or inconclusive add that nothing merges and the README limitation stands (inconclusive adds that rerun is Jarrod's decision).
-3. `data/SOURCES.md`: add one table row for `docs/research/2026-12-04-cdse-overlap.csv` (derived from Earth Search c1 and CDSE eodata via the two staging roots and the code commit), with the CSV sha256.
+A4. Post-run checks (with `uv run python -I -c ...`): each root has `runs/*.json` (c1: 1 file; cdse: 2 files); every `items[].files[].verified` is true in both `cdse/downloads-*.json` files and both have `stopped_by` null; the ledgers give 95 succeeded c1 items and 96 succeeded CDSE items (the comparison JSON repeats these as `c1_succeeded` and `cdse_succeeded`). Record both CDSE run ids, the c1 run id, git_commit in each manifest (all should be 834f75b) and the exit codes for the report.
+
+A5. Comparison (run 3, once):
+`uv run python -I docs/research/2026-12-04-cdse-overlap.py --c1-root /Users/jarrodbaker/Documents/swan-wetland-change-data/staging/overlap-c1 --cdse-root /Users/jarrodbaker/Documents/swan-wetland-change-data/staging/overlap-cdse --cdse-cache scratch/cdse-cache --out-csv docs/research/2026-12-05-cdse-overlap.csv --out-json docs/research/2026-12-05-cdse-overlap.json | tee scratch/overlap-summary.txt`
+Exit 0 expected. Save the summary line, the sha256 of the CSV and JSON. Do not rerun the comparison after seeing the result.
+
+## B. Build tasks (batch 1, after A5; three independent files; every number comes from `docs/research/2026-12-05-cdse-overlap.json` and the manifests, none recomputed by hand)
+
+1. Report `docs/research/2026-12-05-cdse-overlap.md`: commands (c1 backfill, CDSE run 1, the cache check, CDSE rerun, comparison), run ids and exit codes, the drive-loss stop and the one rerun under the stopped-run rule, code commit 834f75b and script sha256, item counts per source and tile, matched acquisitions and rows, rows excluded by valid_fraction and by min_clear_pixels, floor counts against 30 and 10, O1 to O3 values against 0.98, 0.95 and 0.02, the decision, the reported-only breakdowns, source CRS and operation CRS EPSG:32750 and units. Proves: the result is traceable to the committed script and the two staging roots.
+2. LEARNINGS.md appended section and ADR 0018 Evidence entry. Proves: AC2 and AC3 (only added lines, heading present, Status still Proposed, three values and report path in the ADR).
+3. `data/SOURCES.md` row for the overlap CSV with its sha256. Proves: the dataset convention in AGENTS.md; `uv run pytest -q tests/test_sources.py` stays green.
 
 ## C. Orchestrator close-out
 
-- Acceptance checks: `git diff $(git merge-base HEAD main) HEAD -- docs/research/*-cdse-overlap.py LEARNINGS.md` shows no script change and only added LEARNINGS lines including the heading; JSON holds O1, O2, O3 and `decision`; ADR status still starts `Status: Proposed`.
-- Four gates, one per line, each exit 0: ruff check, ruff format --check, mypy, pytest -q (test_sources.py checks SOURCES.md host and checksum rows).
-- Commit (report, csv, json, LEARNINGS.md, ADR, SOURCES.md). Then delete the cache: `rm -rf /Volumes/External/swan-wetland-change/cdse-cache && rm scratch/cdse-cache`. Confirm `ls scratch/cdse-cache` fails. Staging roots stay.
+C1. Acceptance checks: `git diff $(git merge-base HEAD main) HEAD -- docs/research/*-cdse-overlap.py LEARNINGS.md` shows no script change and only added LEARNINGS lines including `## Results (CDSE overlap,`; the JSON holds O1, O2, O3 and `decision`; ADR line 2 still starts `Status: Proposed`; both staging roots hold run manifests and every file in both CDSE downloads manifests is verified.
+C2. Gates, one per line, each exit 0: `uv run ruff check src tests scripts`, `uv run ruff format --check src tests scripts`, `uv run mypy src scripts`, `uv run pytest -q`.
+C3. Commit the report, CSV, JSON, LEARNINGS.md, ADR 0018 and SOURCES.md (and the board file if the board workflow wants it). Never commit `data/external`, `scratch/` or any key.
+C4. After the commit, delete the overlap CDSE cache: `rm -rf /Volumes/External/swan-wetland-change/cdse-cache && rm scratch/cdse-cache`; confirm `ls scratch/cdse-cache` fails. Staging roots stay.
