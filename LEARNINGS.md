@@ -1102,3 +1102,17 @@ Clear mask (item 2, declined). O1 and O2 keep counting clear pixels with `clear_
 Who set each term. The example values, at least 30 matched rows from at least 10 matched acquisitions, were written in ADR 0018 by st-3c22. The orchestrator recommended adopting them and declining item 2. Its rationale for the floor: the rules above fail only when a rule cannot be computed (no matched rows), so a run that breaks part way, for example `backfill-cdse` stopping with exit 3 on an eodata 401 or 403, could pass O1 to O3 on a handful of rows and send ADR 0018 to Jarrod for acceptance, while a working run, with the 95 matched acquisitions the STAC counts in ADR 0018 give and a row per covered polygon on each, would not fall below the floor. Its rationale for declining item 2: the committed mask is the one verify already uses for the water check, red goes invalid almost only where the other bands do, so O1 and O2 would barely move, and the change would add code to a pre-registered comparison just before the run; the reported `valid_fraction` differences already cover the mask-change risk in ADR 0018's Limits. Jarrod replied "approve recommended" on 2026-12-04.
 
 The comparison script `docs/research/2026-12-04-cdse-overlap.py` applies the floor and writes the two counts and the decision, "inconclusive" below the floor, to its JSON report and its summary line.
+
+## Results (CDSE overlap, 2026-12-05)
+
+This is the decision run of the rules in 'Pre-registered rules (CDSE overlap, 2026-12-04)' with its 'Amendment (2026-12-04): minimum-sample floor'. It ran with the script `docs/research/2026-12-04-cdse-overlap.py` at sha256 `2bcbf24474dd4e62165b253e16d22e7041f86c80ba7a6f9b688a12eef3e3e450` and code commit `834f75b2e73f4266cdfc873a979723f48691fc82`.
+
+Floor: 11700 matched rows against a floor of 30, and 95 matched acquisitions against a floor of 10. The floor is met, so O1 to O3 are decision inputs.
+
+- O1, pooled water-call agreement: 0.9915 against at least 0.98. It holds.
+- O2, share of matched rows with |gap_pp| at most 5.0: 0.9714 against at least 0.95. It holds.
+- O3, median absolute `ndvi_median` difference: 0.0023 against at most 0.02. It holds.
+
+Decision: pass. ADR 0018 may go to Jarrod for acceptance. Nothing merges before he accepts it, and the ADR Status stays Proposed until then.
+
+CDSE run 1 was stopped by the external drive disconnecting and was rerun once; both runs are recorded in the report. The report is `docs/research/2026-12-05-cdse-overlap.md`, with the figures in `docs/research/2026-12-05-cdse-overlap.csv` and `docs/research/2026-12-05-cdse-overlap.json`.
