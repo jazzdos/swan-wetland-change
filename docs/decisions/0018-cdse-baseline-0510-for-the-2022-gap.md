@@ -1,7 +1,8 @@
 # 0018 CDSE baseline 05.10 for the 2022 gap
-Status: Proposed 2026-12-04. Amends 0001.
-Accepted only on Jarrod's approval after the overlap result; until then
-nothing from CDSE enters the output store.
+Status: Accepted 2026-12-06 by Jarrod, after the overlap result (pass) and the
+gap run. Proposed 2026-12-04. Amends 0001. Acceptance includes the decision (b)
+amendment. The staged CDSE rows still enter the output store only through
+st-587f, after st-b6bf's decision files are committed.
 
 ## Context
 
