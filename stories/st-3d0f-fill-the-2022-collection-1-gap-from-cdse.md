@@ -7,7 +7,7 @@ depends_on: [st-3c22, st-4048, st-587f, st-59c8, st-717c, st-7219, st-7714, st-7
 touches: []
 exclusive: false
 created: 2026-11-17
-updated: 2026-12-04
+updated: 2026-12-06
 parked_complexity: routine
 ---
 ## Description
@@ -34,6 +34,7 @@ Children, in dependency order: ADR 0018 and the overlap pre-registration; CDSE d
 - 2026-11-17T13:04:13.691Z: 2026-11-17: the design doc is now committed on main at docs/plans/2026-11-17-cdse-2022-gap-design.md (Jarrod asked to commit and push), so story worktrees have it; the body's 'stays uncommitted' sentence is superseded.
 - 2026-12-04T06:11:52.654Z: 2026-12-04: park cleared. st-3c22 merged to local main as 2a94334 after a fact-check and feedback round (ADR 0018 Proposed; the floors and the red-band clear mask are listed as open questions for Jarrod, not in force). Jarrod asked to work on blockers.
 - 2026-12-04T06:12:22.153Z: 2026-12-04: depends_on set to the 14 child stories so story ready holds the epic until every child is done (its only acceptance criterion); the loop had nominated the epic while its children were open.
+- 2026-12-06T03:19:02.283Z: 2026-12-06: ADR 0018 accepted by Jarrod (d26c457). The merge into the store still waits on st-b6bf's decision files through st-8a07 and st-587f.
 
 ## Questions
 

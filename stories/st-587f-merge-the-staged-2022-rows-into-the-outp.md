@@ -9,7 +9,7 @@ depends_on: [st-8a07, st-c062, st-782f]
 touches: [docs/research/**, docs/decisions/**, README.md]
 exclusive: false
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-06
 ---
 ## Description
 
@@ -47,3 +47,7 @@ Verify reads the latest daily run's scenes through `scenes_for_run` (`verify/run
 - Writing to the store and pushing to GitHub are outward actions that need Jarrod's explicit ask in the session. When the story reaches one without that ask, park with the exact command list as the question.
 - Staging roots: `/Users/jarrodbaker/Documents/swan-wetland-change-data/staging/{overlap-c1,overlap-cdse,cdse-2022}`. `data/external/` is untracked; symlink it from the main checkout before loading the AOI.
 - Docs use flat prose and no em dashes. Gates, one per line: `uv run ruff check src tests scripts`, `uv run ruff format --check src tests scripts`, `uv run mypy src scripts`, `uv run pytest -q`.
+
+## Implementation Notes
+
+- 2026-12-06T03:19:02.127Z: 2026-12-06: Jarrod replied 'push and accept'. ADR 0018 status line set to 'Status: Accepted 2026-12-06 by Jarrod' on main in d26c457, so step 1's status check is met. The Consequences merge date (AC 2) is still this story's to write. The push and store-write ask for the merge itself is still to come from Jarrod.
