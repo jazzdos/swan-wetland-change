@@ -8,7 +8,7 @@ discovered_from: st-22f1
 touches: [docs/research]
 exclusive: false
 created: 2026-11-15
-updated: 2026-11-17
+updated: 2026-12-07
 parked_complexity: routine
 ---
 
@@ -30,6 +30,7 @@ DBCA-010 Ramsar Sites is published under CC BY-NC 4.0, the licence on the custod
 ## Implementation Notes
 
 - 2026-11-17T11:19:24.558Z: 2026-11-17: Shelved to backlog. Jarrod: "just make it password protected so its not public - im not contacting dbca". The output bucket returns to private under st-90b4 (ADR 0017), so DBCA's written confirmation for public redistribution is no longer sought.
+- 2026-12-07T03:17:45.825Z: 2026-12-07: Closed as moot on Jarrod's approval ('approved recommended - also close stories if recommedned'). The bucket is private again under ADR 0017 and Jarrod is not contacting DBCA, so no written confirmation for public redistribution is sought. Left in backlog because the board has no cancelled status and done would claim acceptance criteria that were never met. Do not move to todo; reopen only if the bucket is made public again.
 
 ## Questions
 

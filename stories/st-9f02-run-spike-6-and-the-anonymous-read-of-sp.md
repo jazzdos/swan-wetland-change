@@ -8,7 +8,7 @@ touches: [LEARNINGS.md, README.md, docs/research/**]
 exclusive: false
 gates: [test]
 created: 2026-11-14
-updated: 2026-11-17
+updated: 2026-12-07
 ---
 ## Description
 
@@ -37,3 +37,4 @@ Constraints:
 ## Implementation Notes
 
 - 2026-11-17T11:19:24.779Z: 2026-11-17: Shelved to backlog. Jarrod directed the output bucket private again (st-90b4, ADR 0017). Spike 6 (stac-browser over CORS) and the anonymous half of spike 7 need anonymous read, which the private bucket denies. Reopen only if public read returns.
+- 2026-12-07T03:17:45.898Z: 2026-12-07: Closed as moot on Jarrod's approval ('approved recommended - also close stories if recommedned'). ADR 0017 made the bucket private again and shelved spike 6 and the anonymous half of spike 7; design success criteria 2 and 3 apply to credentialed readers only. Left in backlog because the board has no cancelled status and done would claim acceptance criteria that were never met. Do not move to todo; reopen only if the bucket is made public again.
