@@ -5,11 +5,11 @@ type: chore
 epic: st-3d0f
 priority: P2
 complexity: hard
-depends_on: [st-8a07, st-c062, st-782f]
+depends_on: [st-8a07, st-c062, st-782f, st-e700]
 touches: [docs/research/**, docs/decisions/**, README.md]
 exclusive: false
 created: 2026-11-17
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 ## Description
 
