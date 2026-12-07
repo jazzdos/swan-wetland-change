@@ -1775,3 +1775,129 @@ def test_summary_line_of_no_rows_says_not_available() -> None:
     assert line.startswith("both sides: 0 rows compared; c1 outside 0 (n/a)")
     assert "difference n/a pp" in line
     assert line.endswith("; eodata refused access")
+
+
+# Pins on the committed 2026-12-07 run outputs, the report and the SOURCES row.
+RUN_CSV = REPO / "docs" / "research" / "2026-12-07-cdse-c1-ndvi-pairs.csv"
+RUN_JSON = REPO / "docs" / "research" / "2026-12-07-cdse-c1-ndvi-pairs.json"
+RUN_REPORT = REPO / "docs" / "research" / "2026-12-07-cdse-c1-ndvi-pairs.md"
+SOURCES_MD = REPO / "data" / "SOURCES.md"
+RUN_COMMIT = "e71260fe79d1462e7d53a55ef35bfe258c9887ee"
+RUN_ROW_NAME = (
+    "c1 and CDSE NDVI pairs against DEA NBART on the overlap acquisitions (st-e700)"
+)
+
+
+def _tri_state(cell: str) -> bool | None:
+    return {"true": True, "false": False, "": None}[cell]
+
+
+def _committed_pairs() -> list[Any]:
+    rows: list[Any] = []
+    with RUN_CSV.open(newline="", encoding="utf-8") as handle:
+        for record in csv.DictReader(handle):
+            key = AcquisitionKey(
+                datetime.strptime(record["sensed"], "%Y-%m-%dT%H:%M:%SZ").replace(
+                    tzinfo=UTC
+                ),
+                int(record["relative_orbit"]),
+                record["tile"],
+            )
+            sides = {
+                name: pairs.SideValue(
+                    item_id=record[f"{name}_item_id"],
+                    stored_ndvi=None,
+                    ndvi_dea=None,
+                    abs_difference=None,
+                    within_tolerance=_tri_state(record[f"within_tolerance_{name}"]),
+                    skip_reason=record[f"skip_reason_{name}"],
+                    dea_item=record[f"dea_item_{name}"] or None,
+                    dea_maturity=None,
+                    n_compared=None,
+                )
+                for name in ("c1", "cdse")
+            }
+            rows.append(
+                pairs.PairedRow(
+                    key=key,
+                    layer=record["layer"],
+                    polygon_id=record["polygon_id"],
+                    c1=sides["c1"],
+                    cdse=sides["cdse"],
+                )
+            )
+    return rows
+
+
+def test_committed_csv_reproduces_the_json_counts() -> None:
+    document = json.loads(RUN_JSON.read_text(encoding="utf-8"))
+    rows = _committed_pairs()
+    assert len(rows) == document["sides"]["c1"]["total"]["rows"]
+    assert pairs.paired_counts(rows) == document["both_sides"]["total"]
+    assert (
+        pairs.grouped_counts(rows, key=lambda r: r.layer)
+        == document["both_sides"]["per_layer"]
+    )
+    assert (
+        pairs.grouped_counts(rows, key=lambda r: r.tile)
+        == document["both_sides"]["per_tile"]
+    )
+    assert pairs.both_stored_count(rows) == document["both_sides"]["both_stored_rows"]
+
+
+def test_committed_gap_csv_reproduces_the_json_gap_block() -> None:
+    document = json.loads(RUN_JSON.read_text(encoding="utf-8"))
+    text = pairs.read_gap_ndvi_csv(REPO / pairs.GAP_NDVI_CSV_RELPATH)
+    breakdown = pairs.gap_csv_breakdown(text)
+    gap_block = document["gap_2022"]
+    for name in ("total", "by_month", "by_layer"):
+        assert gap_block[name] == breakdown[name]
+    assert gap_block["csv_sha256"] == pairs.GAP_NDVI_CSV_SHA256
+    assert gap_block["months_not_covered"] == pairs.months_not_covered()
+
+
+def test_committed_json_pins_the_downloads() -> None:
+    downloads = json.loads(RUN_JSON.read_text(encoding="utf-8"))["downloads"]
+    assert downloads["downloaded"] == downloads["verified"] == downloads["deleted"]
+    assert downloads["downloaded"] == 95
+    assert downloads["refused"] is False
+
+
+def test_report_states_the_headline_figures_and_code_identity() -> None:
+    document = json.loads(RUN_JSON.read_text(encoding="utf-8"))
+    counts = document["both_sides"]["total"]
+    total = counts["rows"]
+    report = RUN_REPORT.read_text(encoding="utf-8")
+    headline = (
+        f"{total} rows, c1 has {counts['c1_outside']} outside the 0.05 tolerance "
+        f"({pairs._share(counts['c1_outside'], total)}) and CDSE has "
+        f"{counts['cdse_outside']} outside "
+        f"({pairs._share(counts['cdse_outside'], total)}). The difference, CDSE "
+        f"minus c1, is {counts['difference_pp']:.1f} percentage points."
+    )
+    assert headline in report
+    paired = (
+        f"| {counts['outside_both']} | {counts['outside_cdse_only']} | "
+        f"{counts['outside_c1_only']} | {counts['outside_neither']} |"
+    )
+    assert paired in report
+    assert document["script_sha256"] == pairs.file_sha256(SCRIPT)
+    assert document["script_sha256"] in report
+    assert document["git_commit"] == RUN_COMMIT
+    assert RUN_COMMIT in report
+    assert "—" not in report
+
+
+def test_sources_row_holds_the_committed_output_hashes() -> None:
+    rows = [
+        line
+        for line in SOURCES_MD.read_text(encoding="utf-8").splitlines()
+        if line.startswith(f"| {RUN_ROW_NAME} |")
+    ]
+    assert len(rows) == 1
+    cells = [cell.strip() for cell in rows[0].strip().strip("|").split(" | ")]
+    assert len(cells) == 7
+    for path in (RUN_CSV, RUN_JSON):
+        assert f"{pairs.file_sha256(path)} (docs/research/{path.name})" in cells[4]
+    assert cells[3] == "2026-12-07"
+    assert cells[6] == "true"

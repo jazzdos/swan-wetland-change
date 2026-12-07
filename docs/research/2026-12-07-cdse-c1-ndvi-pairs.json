@@ -1,0 +1,551 @@
+{
+  "acquisitions": {
+    "c1_in_window": 95,
+    "c1_only": [],
+    "c1_outside_window": 0,
+    "c1_succeeded": 95,
+    "cdse_in_window": 96,
+    "cdse_only": [
+      {
+        "acquisition": "2022-12-02T02:13:39Z R060 T50JML",
+        "item_id": "S2B_MSIL2A_20221202T021339_N0510_R060_T50JML_20240809T071012"
+      }
+    ],
+    "cdse_outside_window": 0,
+    "cdse_succeeded": 96,
+    "matched": 95
+  },
+  "both_sides": {
+    "both_stored_rows": 27235,
+    "per_layer": {
+      "dea_waterbody": {
+        "c1_outside": 4345,
+        "c1_outside_share": 0.37197157777587536,
+        "cdse_outside": 4318,
+        "cdse_outside_share": 0.36966013183802754,
+        "dea_item_differs": 0,
+        "difference_pp": -0.2311445937847787,
+        "outside_both": 4088,
+        "outside_c1_only": 257,
+        "outside_cdse_only": 230,
+        "outside_neither": 7106,
+        "rows": 11681
+      },
+      "ramsar": {
+        "c1_outside": 70,
+        "c1_outside_share": 0.12216404886561955,
+        "cdse_outside": 74,
+        "cdse_outside_share": 0.12914485165794065,
+        "dea_item_differs": 0,
+        "difference_pp": 0.6980802792321117,
+        "outside_both": 60,
+        "outside_c1_only": 10,
+        "outside_cdse_only": 14,
+        "outside_neither": 489,
+        "rows": 573
+      }
+    },
+    "per_tile": {
+      "50HLJ": {
+        "c1_outside": 1294,
+        "c1_outside_share": 0.31430653388389607,
+        "cdse_outside": 1331,
+        "cdse_outside_share": 0.32329366043235364,
+        "dea_item_differs": 0,
+        "difference_pp": 0.8987126548457615,
+        "outside_both": 1253,
+        "outside_c1_only": 41,
+        "outside_cdse_only": 78,
+        "outside_neither": 2745,
+        "rows": 4117
+      },
+      "50HLK": {
+        "c1_outside": 1432,
+        "c1_outside_share": 0.3417661097852029,
+        "cdse_outside": 1367,
+        "cdse_outside_share": 0.32625298329355606,
+        "dea_item_differs": 0,
+        "difference_pp": -1.5513126491646778,
+        "outside_both": 1290,
+        "outside_c1_only": 142,
+        "outside_cdse_only": 77,
+        "outside_neither": 2681,
+        "rows": 4190
+      },
+      "50HMJ": {
+        "c1_outside": 517,
+        "c1_outside_share": 0.4337248322147651,
+        "cdse_outside": 530,
+        "cdse_outside_share": 0.4446308724832215,
+        "dea_item_differs": 0,
+        "difference_pp": 1.0906040268456376,
+        "outside_both": 505,
+        "outside_c1_only": 12,
+        "outside_cdse_only": 25,
+        "outside_neither": 650,
+        "rows": 1192
+      },
+      "50HMK": {
+        "c1_outside": 908,
+        "c1_outside_share": 0.45582329317269077,
+        "cdse_outside": 927,
+        "cdse_outside_share": 0.46536144578313254,
+        "dea_item_differs": 0,
+        "difference_pp": 0.9538152610441767,
+        "outside_both": 872,
+        "outside_c1_only": 36,
+        "outside_cdse_only": 55,
+        "outside_neither": 1029,
+        "rows": 1992
+      },
+      "50JLL": {
+        "c1_outside": 86,
+        "c1_outside_share": 0.2613981762917933,
+        "cdse_outside": 72,
+        "cdse_outside_share": 0.2188449848024316,
+        "dea_item_differs": 0,
+        "difference_pp": -4.25531914893617,
+        "outside_both": 72,
+        "outside_c1_only": 14,
+        "outside_cdse_only": 0,
+        "outside_neither": 243,
+        "rows": 329
+      },
+      "50JML": {
+        "c1_outside": 178,
+        "c1_outside_share": 0.41013824884792627,
+        "cdse_outside": 165,
+        "cdse_outside_share": 0.38018433179723504,
+        "dea_item_differs": 0,
+        "difference_pp": -2.9953917050691246,
+        "outside_both": 156,
+        "outside_c1_only": 22,
+        "outside_cdse_only": 9,
+        "outside_neither": 247,
+        "rows": 434
+      }
+    },
+    "total": {
+      "c1_outside": 4415,
+      "c1_outside_share": 0.36029051738207934,
+      "cdse_outside": 4392,
+      "cdse_outside_share": 0.358413579239432,
+      "dea_item_differs": 0,
+      "difference_pp": -0.1876938142647299,
+      "outside_both": 4148,
+      "outside_c1_only": 267,
+      "outside_cdse_only": 244,
+      "outside_neither": 7595,
+      "rows": 12254
+    }
+  },
+  "crs": {
+    "operation": "EPSG:32750",
+    "source": {
+      "c1": [
+        "EPSG:32750"
+      ],
+      "cdse": [
+        "EPSG:32750"
+      ]
+    }
+  },
+  "downloads": {
+    "bytes": 36635729635,
+    "deleted": 95,
+    "downloaded": 95,
+    "enabled": true,
+    "files": 570,
+    "refused": false,
+    "verified": 95
+  },
+  "finished_at": "2026-12-07T13:34:24.761697+00:00",
+  "gap_2022": {
+    "by_layer": {
+      "dea_waterbody": {
+        "compared": 25662,
+        "outside_share": 0.4662925726755514,
+        "outside_tolerance": 11966,
+        "rows": 61529,
+        "skipped": 35867,
+        "within_tolerance": 13696
+      },
+      "ramsar": {
+        "compared": 1310,
+        "outside_share": 0.3450381679389313,
+        "outside_tolerance": 452,
+        "rows": 1366,
+        "skipped": 56,
+        "within_tolerance": 858
+      }
+    },
+    "by_month": {
+      "2022-01": {
+        "compared": 5410,
+        "outside_share": 0.45637707948243994,
+        "outside_tolerance": 2469,
+        "rows": 11524,
+        "skipped": 6114,
+        "within_tolerance": 2941
+      },
+      "2022-02": {
+        "compared": 3937,
+        "outside_share": 0.41833883667767335,
+        "outside_tolerance": 1647,
+        "rows": 9137,
+        "skipped": 5200,
+        "within_tolerance": 2290
+      },
+      "2022-03": {
+        "compared": 1925,
+        "outside_share": 0.3096103896103896,
+        "outside_tolerance": 596,
+        "rows": 4487,
+        "skipped": 2562,
+        "within_tolerance": 1329
+      },
+      "2022-04": {
+        "compared": 2899,
+        "outside_share": 0.3825457054156606,
+        "outside_tolerance": 1109,
+        "rows": 6259,
+        "skipped": 3360,
+        "within_tolerance": 1790
+      },
+      "2022-05": {
+        "compared": 4116,
+        "outside_share": 0.4880952380952381,
+        "outside_tolerance": 2009,
+        "rows": 8522,
+        "skipped": 4406,
+        "within_tolerance": 2107
+      },
+      "2022-06": {
+        "compared": 1202,
+        "outside_share": 0.6422628951747088,
+        "outside_tolerance": 772,
+        "rows": 3568,
+        "skipped": 2366,
+        "within_tolerance": 430
+      },
+      "2022-07": {
+        "compared": 212,
+        "outside_share": 0.6981132075471698,
+        "outside_tolerance": 148,
+        "rows": 1321,
+        "skipped": 1109,
+        "within_tolerance": 64
+      },
+      "2022-08": {
+        "compared": 1115,
+        "outside_share": 0.6278026905829597,
+        "outside_tolerance": 700,
+        "rows": 3306,
+        "skipped": 2191,
+        "within_tolerance": 415
+      },
+      "2022-09": {
+        "compared": 1097,
+        "outside_share": 0.5241567912488605,
+        "outside_tolerance": 575,
+        "rows": 2879,
+        "skipped": 1782,
+        "within_tolerance": 522
+      },
+      "2022-10": {
+        "compared": 3539,
+        "outside_share": 0.4831873410567957,
+        "outside_tolerance": 1710,
+        "rows": 8422,
+        "skipped": 4883,
+        "within_tolerance": 1829
+      },
+      "2022-11": {
+        "compared": 1520,
+        "outside_share": 0.4493421052631579,
+        "outside_tolerance": 683,
+        "rows": 3470,
+        "skipped": 1950,
+        "within_tolerance": 837
+      }
+    },
+    "csv": "docs/research/2026-12-05-cdse-gap-checks-ndvi.csv",
+    "csv_sha256": "159ca41e91e30ab69d603f76b921a5374e01d4199567ec630e8746439c234870",
+    "months_not_covered": [
+      "2022-01",
+      "2022-02",
+      "2022-03",
+      "2022-04",
+      "2022-05",
+      "2022-06",
+      "2022-07",
+      "2022-08",
+      "2022-09",
+      "2022-10",
+      "2022-11"
+    ],
+    "total": {
+      "compared": 26972,
+      "outside_share": 0.4604033812842948,
+      "outside_tolerance": 12418,
+      "rows": 62895,
+      "skipped": 35923,
+      "within_tolerance": 14554
+    }
+  },
+  "gap_script": "docs/research/2026-12-04-cdse-gap-checks.py",
+  "gap_script_sha256": "1507263c6dda52268108013369697efe2697f56ac48d460ae16f14198b0f6099",
+  "git_commit": "e71260fe79d1462e7d53a55ef35bfe258c9887ee",
+  "inputs": {
+    "c1_root": "/Users/jarrodbaker/Documents/swan-wetland-change-data/staging/overlap-c1",
+    "cdse_cache": "/Users/jarrodbaker/Documents/swan-wetland-change/.worktrees/st-e700/scratch/cdse-cache",
+    "cdse_config": "/Users/jarrodbaker/Documents/swan-wetland-change/.worktrees/st-e700/config/cdse-overlap.toml",
+    "cdse_config_sha256": "bf60285f226c2e5e39cbdb70b3c4ebf0a1bcaebd4fc74d0fc9369c2c414ffdea",
+    "cdse_root": "/Users/jarrodbaker/Documents/swan-wetland-change-data/staging/overlap-cdse",
+    "config": "/Users/jarrodbaker/Documents/swan-wetland-change/.worktrees/st-e700/config/pipeline.toml",
+    "config_sha256": "9c726e3dcadbed2ca8cffbfae569accf11ceb7962fcf0fab06f8b4ef4cd8d39e",
+    "gap_ndvi_csv": "/Users/jarrodbaker/Documents/swan-wetland-change/.worktrees/st-e700/docs/research/2026-12-05-cdse-gap-checks-ndvi.csv"
+  },
+  "outputs": {
+    "csv": "docs/research/2026-12-07-cdse-c1-ndvi-pairs.csv",
+    "json": "docs/research/2026-12-07-cdse-c1-ndvi-pairs.json"
+  },
+  "pre_registration": "none: values reported without a decision rule (st-e700)",
+  "script": "docs/research/2026-12-07-cdse-c1-ndvi-pairs.py",
+  "script_sha256": "f458c823790e28a7a0e97dc61569c1742ba3e7bb29664b2013862d97b132352a",
+  "sides": {
+    "c1": {
+      "per_layer": {
+        "dea_waterbody": {
+          "compared": 11810,
+          "outside_tolerance": 4404,
+          "rows": 26656,
+          "skipped": 14846,
+          "skips_by_reason": {
+            "fewer than N compared pixels": 12812,
+            "stored ndvi_median is not finite": 2034
+          },
+          "within_tolerance": 7406
+        },
+        "ramsar": {
+          "compared": 576,
+          "outside_tolerance": 70,
+          "rows": 579,
+          "skipped": 3,
+          "skips_by_reason": {
+            "fewer than N compared pixels": 3
+          },
+          "within_tolerance": 506
+        }
+      },
+      "per_tile": {
+        "50HLJ": {
+          "compared": 4143,
+          "outside_tolerance": 1310,
+          "rows": 7092,
+          "skipped": 2949,
+          "skips_by_reason": {
+            "fewer than N compared pixels": 2914,
+            "stored ndvi_median is not finite": 35
+          },
+          "within_tolerance": 2833
+        },
+        "50HLK": {
+          "compared": 4197,
+          "outside_tolerance": 1436,
+          "rows": 8184,
+          "skipped": 3987,
+          "skips_by_reason": {
+            "fewer than N compared pixels": 3912,
+            "stored ndvi_median is not finite": 75
+          },
+          "within_tolerance": 2761
+        },
+        "50HMJ": {
+          "compared": 1196,
+          "outside_tolerance": 520,
+          "rows": 3861,
+          "skipped": 2665,
+          "skips_by_reason": {
+            "fewer than N compared pixels": 970,
+            "stored ndvi_median is not finite": 1695
+          },
+          "within_tolerance": 676
+        },
+        "50HMK": {
+          "compared": 2048,
+          "outside_tolerance": 926,
+          "rows": 6045,
+          "skipped": 3997,
+          "skips_by_reason": {
+            "fewer than N compared pixels": 3820,
+            "stored ndvi_median is not finite": 177
+          },
+          "within_tolerance": 1122
+        },
+        "50JLL": {
+          "compared": 355,
+          "outside_tolerance": 92,
+          "rows": 658,
+          "skipped": 303,
+          "skips_by_reason": {
+            "fewer than N compared pixels": 285,
+            "stored ndvi_median is not finite": 18
+          },
+          "within_tolerance": 263
+        },
+        "50JML": {
+          "compared": 447,
+          "outside_tolerance": 190,
+          "rows": 1395,
+          "skipped": 948,
+          "skips_by_reason": {
+            "fewer than N compared pixels": 914,
+            "stored ndvi_median is not finite": 34
+          },
+          "within_tolerance": 257
+        }
+      },
+      "total": {
+        "compared": 12386,
+        "outside_tolerance": 4474,
+        "rows": 27235,
+        "skipped": 14849,
+        "skips_by_reason": {
+          "fewer than N compared pixels": 12815,
+          "stored ndvi_median is not finite": 2034
+        },
+        "within_tolerance": 7912
+      }
+    },
+    "cdse": {
+      "per_layer": {
+        "dea_waterbody": {
+          "compared": 11772,
+          "outside_tolerance": 4375,
+          "rows": 26656,
+          "skipped": 14884,
+          "skips_by_reason": {
+            "fewer than N compared pixels": 12844,
+            "find_nbart_item error: ReadTimeout": 44,
+            "stored ndvi_median is not finite": 1996
+          },
+          "within_tolerance": 7397
+        },
+        "ramsar": {
+          "compared": 573,
+          "outside_tolerance": 74,
+          "rows": 579,
+          "skipped": 6,
+          "skips_by_reason": {
+            "fewer than N compared pixels": 3,
+            "find_nbart_item error: ReadTimeout": 3
+          },
+          "within_tolerance": 499
+        }
+      },
+      "per_tile": {
+        "50HLJ": {
+          "compared": 4131,
+          "outside_tolerance": 1344,
+          "rows": 7092,
+          "skipped": 2961,
+          "skips_by_reason": {
+            "fewer than N compared pixels": 2926,
+            "stored ndvi_median is not finite": 35
+          },
+          "within_tolerance": 2787
+        },
+        "50HLK": {
+          "compared": 4207,
+          "outside_tolerance": 1376,
+          "rows": 8184,
+          "skipped": 3977,
+          "skips_by_reason": {
+            "fewer than N compared pixels": 3902,
+            "stored ndvi_median is not finite": 75
+          },
+          "within_tolerance": 2831
+        },
+        "50HMJ": {
+          "compared": 1207,
+          "outside_tolerance": 540,
+          "rows": 3861,
+          "skipped": 2654,
+          "skips_by_reason": {
+            "fewer than N compared pixels": 951,
+            "stored ndvi_median is not finite": 1703
+          },
+          "within_tolerance": 667
+        },
+        "50HMK": {
+          "compared": 2030,
+          "outside_tolerance": 949,
+          "rows": 6045,
+          "skipped": 4015,
+          "skips_by_reason": {
+            "fewer than N compared pixels": 3868,
+            "stored ndvi_median is not finite": 147
+          },
+          "within_tolerance": 1081
+        },
+        "50JLL": {
+          "compared": 330,
+          "outside_tolerance": 72,
+          "rows": 658,
+          "skipped": 328,
+          "skips_by_reason": {
+            "fewer than N compared pixels": 265,
+            "find_nbart_item error: ReadTimeout": 47,
+            "stored ndvi_median is not finite": 16
+          },
+          "within_tolerance": 258
+        },
+        "50JML": {
+          "compared": 440,
+          "outside_tolerance": 168,
+          "rows": 1395,
+          "skipped": 955,
+          "skips_by_reason": {
+            "fewer than N compared pixels": 935,
+            "stored ndvi_median is not finite": 20
+          },
+          "within_tolerance": 272
+        }
+      },
+      "total": {
+        "compared": 12345,
+        "outside_tolerance": 4449,
+        "rows": 27235,
+        "skipped": 14890,
+        "skips_by_reason": {
+          "fewer than N compared pixels": 12847,
+          "find_nbart_item error: ReadTimeout": 47,
+          "stored ndvi_median is not finite": 1996
+        },
+        "within_tolerance": 7896
+      }
+    }
+  },
+  "started_at": "2026-12-07T05:14:48.695650+00:00",
+  "tolerance": {
+    "min_clear_pixels": 100,
+    "ndvi_median_tolerance": 0.05
+  },
+  "units": {
+    "abs_difference": "unitless",
+    "difference_pp": "percentage points, CDSE share minus c1 share",
+    "n_compared": "10 m pixels",
+    "ndvi": "unitless",
+    "outside_share": "fraction"
+  },
+  "window": {
+    "end": "2023-02-28T23:59:59+00:00",
+    "months": [
+      "2022-12",
+      "2023-01",
+      "2023-02"
+    ],
+    "start": "2022-12-01T00:00:00+00:00"
+  }
+}
