@@ -6,7 +6,7 @@ priority: P2
 complexity: hard
 depends_on: []
 discovered_from: st-4048
-touches: [docs/research/**, tests/**, data/SOURCES.md]
+touches: [data/SOURCES.md, docs/research/2026-12-07-cdse-c1-ndvi-pairs.csv, docs/research/2026-12-07-cdse-c1-ndvi-pairs.json, docs/research/2026-12-07-cdse-c1-ndvi-pairs.md, docs/research/2026-12-07-cdse-c1-ndvi-pairs.py, stories/st-e700-compare-c1-and-cdse-ndvi-agreement-with.md, tests/test_cdse_ndvi_pairs.py]
 exclusive: false
 created: 2026-12-07
 updated: 2026-12-07
